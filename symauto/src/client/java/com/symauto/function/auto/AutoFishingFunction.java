@@ -20,12 +20,17 @@ import net.minecraft.world.level.block.Blocks;
 public class AutoFishingFunction extends SymAbstractFunction {
     public static final AutoFishingFunction INSTANCE = new AutoFishingFunction();
     private static final int RECAST_DELAY_TICKS = 15;
+    // 抛竿后迟迟没有鱼钩实体就重发一次抛竿
+    private static final int CAST_RETRY_TICKS = 40;
+    private static final int MAX_CAST_RETRIES = 5;
 
     private enum State { IDLE, CAST, WAITING, REELING, RECASTING }
 
     private State state = State.IDLE;
     private int waitTicks = 0;
     private int recastCountdown = 0;
+    private int castElapsedTicks = 0;
+    private int castRetries = 0;
     // 抛竿后等待 2s 判定是否落水 + 是否开放水域
     private static final int SETTLE_CHECK_TICKS = 40;
     @Setter
@@ -77,7 +82,14 @@ public class AutoFishingFunction extends SymAbstractFunction {
 
         switch (state) {
             case IDLE -> {
+                // 进服/重生/切维度后客户端世界尚未加载完成，此时服务端会丢弃 useItem 包，
+                // 而鱼钩只在服务端生成，抛竿只会空放，先等加载完成再抛
+                if (!canCast(client)) {
+                    return;
+                }
                 castRod(client);
+                castElapsedTicks = 0;
+                castRetries = 0;
                 state = State.CAST;
             }
             case CAST -> {
@@ -85,6 +97,18 @@ public class AutoFishingFunction extends SymAbstractFunction {
                     waitTicks = 0;
                     notInWater = false;
                     state = State.WAITING;
+                    return;
+                }
+                // 抛竿没有产生鱼钩（包被丢弃、被其它功能打断等），定期重抛，避免一直卡在 CAST
+                if (++castElapsedTicks >= CAST_RETRY_TICKS) {
+                    castElapsedTicks = 0;
+                    if (castRetries++ >= MAX_CAST_RETRIES) {
+                        reset();
+                        return;
+                    }
+                    if (canCast(client)) {
+                        castRod(client);
+                    }
                 }
             }
             case WAITING -> {
@@ -107,7 +131,7 @@ public class AutoFishingFunction extends SymAbstractFunction {
                     }
                 }
 
-                if (notInWater && waitTicks >= notInWaterRecastSeconds) {
+                if (notInWater && waitTicks >= notInWaterRecastSeconds * 20) {
                     reelIn(client);
                     state = State.REELING;
                     notInWater = false;
@@ -219,6 +243,15 @@ public class AutoFishingFunction extends SymAbstractFunction {
         client.gameMode.useItem(client.player, hand);
     }
 
+    /**
+     * 客户端世界是否已加载完成
+     * 进服、重生、切换维度后的一段时间内（服务端 clientLoadedTimeoutTimer，默认 60 tick）
+     * 服务端会把 useItem 包直接丢弃，此时抛竿不会生成鱼钩。
+     */
+    private boolean canCast(Minecraft client) {
+        return client.getConnection() != null && client.getConnection().hasClientLoaded();
+    }
+
     private void reelIn(Minecraft client) {
         InteractionHand hand = client.player.getMainHandItem().is(Items.FISHING_ROD)
                 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
@@ -235,5 +268,7 @@ public class AutoFishingFunction extends SymAbstractFunction {
         recastCountdown = 0;
         waitTicks = 0;
         notInWater = false;
+        castElapsedTicks = 0;
+        castRetries = 0;
     }
 }
