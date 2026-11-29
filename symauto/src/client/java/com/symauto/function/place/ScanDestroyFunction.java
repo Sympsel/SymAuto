@@ -48,9 +48,9 @@ public class ScanDestroyFunction extends SymAbstractFunction {
     private boolean onlyWhitelist;
 
     @Getter
-    private final SymList<Block> WHITE_LIST;
+    private final SymList<Block> whiteList;
     @Getter
-    private final SymList<Block> BLACK_LIST;
+    private final SymList<Block> blackList;
 
     @Getter
     @Setter
@@ -64,10 +64,10 @@ public class ScanDestroyFunction extends SymAbstractFunction {
 
     private ScanDestroyFunction() {
         super("scan_destroy", "扫描式破坏");
-        WHITE_LIST = new SymList<>(getId(), SymList.Type.WHITELIST);
-        BLACK_LIST = new SymList<>(getId(), SymList.Type.BLACKLIST);
+        whiteList = new SymList<>(getId(), SymList.Type.WHITELIST);
+        blackList = new SymList<>(getId(), SymList.Type.BLACKLIST);
         // 提供默认黑名单，防止挖到信标及底座、容器类方块
-        BLACK_LIST.withDefaultItems(
+        blackList.withDefaultItems(
                 Blocks.BEACON,
                 Blocks.IRON_BLOCK,
                 Blocks.GOLD_BLOCK,
@@ -90,10 +90,10 @@ public class ScanDestroyFunction extends SymAbstractFunction {
                 Blocks.DECORATED_POT
         );
         for (Block block : Blocks.DYED_SHULKER_BOX.asList()) {
-            BLACK_LIST.add(block);
+            blackList.add(block);
         }
         for (Block block : Blocks.COPPER_CHEST.asList()) {
-            BLACK_LIST.add(block);
+            blackList.add(block);
         }
         addOption(new BooleanOption("exclude_below_current_y", "排除扫描当前y值以下方块",
                 "扫描时排除当前 y 值以下的方块",
@@ -121,8 +121,8 @@ public class ScanDestroyFunction extends SymAbstractFunction {
                 .keyValueLine("仅破坏白名单方块", onlyWhitelist ? "是" : "否")
                 .keyValueLine("工具保护", toolsProtect ? "是" : "否")
                 .line(ChatFormatting.YELLOW, "死亡时自动关闭")
-                .display(WHITE_LIST, block -> block.getName().getString())
-                .display(BLACK_LIST, block -> block.getName().getString())
+                .display(whiteList, block -> block.getName().getString())
+                .display(blackList, block -> block.getName().getString())
                 .toString();
     }
 
@@ -253,10 +253,10 @@ public class ScanDestroyFunction extends SymAbstractFunction {
             return false;
         }
         Block block = client.level.getBlockState(pos).getBlock();
-        if (BLACK_LIST.contains(block)) {
+        if (blackList.contains(block)) {
             return false;
         }
-        if (onlyWhitelist && !WHITE_LIST.contains(block)) {
+        if (onlyWhitelist && !whiteList.contains(block)) {
             return false;
         }
         return true;

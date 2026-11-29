@@ -80,13 +80,13 @@ public class AutoPlaceLightSourceFunction extends SymAbstractFunction {
     @Setter
     private boolean autoPlaceTorch;
 
-    private final SymList<BlockItem> WHITE_LIST;
+    private final SymList<BlockItem> whiteList;
 
     private AutoPlaceLightSourceFunction() {
         super("auto_place_light_source", "自动放置光源");
 
-        WHITE_LIST = new SymList<>(this.getId(), "auto_place_light_source_white_list");
-        WHITE_LIST.withDefaultItems(getWhiteList());
+        whiteList = new SymList<>(this.getId(), "auto_place_light_source_white_list");
+        whiteList.withDefaultItems(createDefaultWhiteList());
         addOption(new IntOption("place_if_light_level_less_than", "亮度阈值",
                 "低于该亮度值的方块将被放置（方块光与天空光取较大值，随昼夜变化）",
                 this::getPlaceIfLightLevelLessThan, this::setPlaceIfLightLevelLessThan, 0, 15, 1));
@@ -106,7 +106,7 @@ public class AutoPlaceLightSourceFunction extends SymAbstractFunction {
                 .keyValueLine("亮度阈值，低于该值则放置", String.valueOf(placeIfLightLevelLessThan))
                 .keyValueLine("计入天空光", countSkyLight ? "是" : "否")
                 .keyValueLine("自动插火把", autoPlaceTorch ? "是" : "否")
-                .display(WHITE_LIST, item -> item.getBlock().getName().getString())
+                .display(whiteList, item -> item.getBlock().getName().getString())
                 .toString();
     }
 
@@ -158,7 +158,7 @@ public class AutoPlaceLightSourceFunction extends SymAbstractFunction {
         BlockItem mainItem = mainHand.getItem() instanceof BlockItem blockItem ? blockItem : null;
 
         // 主手就是白名单内的光源：正常放置，自动插火把让位
-        if (mainItem != null && WHITE_LIST.contains(mainItem)) {
+        if (mainItem != null && whiteList.contains(mainItem)) {
             placeWithHand(client, player, level, mainItem);
             return;
         }
@@ -343,7 +343,7 @@ public class AutoPlaceLightSourceFunction extends SymAbstractFunction {
      * 火把在白名单内才允许自动切出
      */
     private BlockItem torchBlockItem() {
-        return Items.TORCH instanceof BlockItem torch && WHITE_LIST.contains(torch) ? torch : null;
+        return Items.TORCH instanceof BlockItem torch && whiteList.contains(torch) ? torch : null;
     }
 
     private static int findItemSlot(Inventory inv, Item item, int from, int to) {
@@ -356,7 +356,7 @@ public class AutoPlaceLightSourceFunction extends SymAbstractFunction {
         return -1;
     }
 
-    private List<BlockItem> getWhiteList() {
+    private List<BlockItem> createDefaultWhiteList() {
         List<BlockItem> defaultItems = new ArrayList<>();
         addBlockItem(defaultItems, BlockItemIds.TORCH);
         addBlockItem(defaultItems, BlockItemIds.LANTERN);

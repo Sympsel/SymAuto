@@ -56,11 +56,11 @@ public final class ConfigManager {
     }
 
     private static final List<SymListHandle<?>> BW_LISTS = List.of(
-            new SymListHandle<>(HighLightItemDropFunction.INSTANCE.getWHITE_LIST(), ITEM_TO_ID, ITEM_FROM_ID),
-            new SymListHandle<>(HighLightItemDropFunction.INSTANCE.getBLACK_LIST(), ITEM_TO_ID, ITEM_FROM_ID),
-            new SymListHandle<>(HighLightMasterFunction.INSTANCE.getWHITE_LIST(), ENTITY_TO_ID, ENTITY_FROM_ID),
-            new SymListHandle<>(HighLightMasterFunction.INSTANCE.getBLACK_LIST(), ENTITY_TO_ID, ENTITY_FROM_ID),
-            new SymListHandle<>(HighLightSpecificVillagersFunction.INSTANCE.getBLACK_LIST(), ENCHANT_TO_ID, ENCHANT_FROM_ID)
+            new SymListHandle<>(HighLightItemDropFunction.INSTANCE.getWhiteList(), ITEM_TO_ID, ITEM_FROM_ID),
+            new SymListHandle<>(HighLightItemDropFunction.INSTANCE.getBlackList(), ITEM_TO_ID, ITEM_FROM_ID),
+            new SymListHandle<>(HighLightMasterFunction.INSTANCE.getWhiteList(), ENTITY_TO_ID, ENTITY_FROM_ID),
+            new SymListHandle<>(HighLightMasterFunction.INSTANCE.getBlackList(), ENTITY_TO_ID, ENTITY_FROM_ID),
+            new SymListHandle<>(HighLightSpecificVillagersFunction.INSTANCE.getBlackList(), ENCHANT_TO_ID, ENCHANT_FROM_ID)
     );
 
     private ConfigManager() {

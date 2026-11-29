@@ -38,16 +38,16 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
     private boolean discardItemInBundles = true;
 
     @Getter
-    private final SymList<Item> WHITE_LIST;
+    private final SymList<Item> whiteList;
     @Getter
-    private final SymList<Item> BLACK_LIST;
+    private final SymList<Item> blackList;
     private static final KeyCombination KEY_COMBINATION =
             new KeyCombination("key.keyboard.q", GLFW.GLFW_MOD_ALT);
 
     private OneClickDiscardItemsFunction() {
         String id = "one_click_discard_items";
-        WHITE_LIST = new SymList<>(id, SymList.Type.WHITELIST);
-        BLACK_LIST = new SymList<>(id, SymList.Type.BLACKLIST);
+        whiteList = new SymList<>(id, SymList.Type.WHITELIST);
+        blackList = new SymList<>(id, SymList.Type.BLACKLIST);
         super(id, "一键丢弃垃圾物品");
         addOption(new BooleanOption(
                 "discard_item_in_bundles",
@@ -63,9 +63,9 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
     @Override
     public String tooltip() {
         return Tooltip.create()
-                .line("Alt + Q 一键丢弃白名单内（" + WHITE_LIST.size() + "）物品")
+                .line("Alt + Q 一键丢弃白名单内（" + whiteList.size() + "）物品")
                 .keyValueLine("是否丢弃收纳袋里的垃圾物品", discardItemInBundles ? "是" : "否")
-                .display(BLACK_LIST, item -> Component.translatable(item.getDescriptionId()).getString())
+                .display(blackList, item -> Component.translatable(item.getDescriptionId()).getString())
 
                 .toString();
     }
@@ -106,7 +106,7 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
             }
 
             Item item = slot.getItem().getItem();
-            if (!WHITE_LIST.contains(item)) {
+            if (!whiteList.contains(item)) {
                 continue;
             }
 
@@ -149,7 +149,7 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
             List<ItemStack> items = contents.itemCopyStream().toList();
 
             for (int i = items.size() - 1; i >= 0; i--) {
-                if (!WHITE_LIST.contains(items.get(i).getItem())) {
+                if (!whiteList.contains(items.get(i).getItem())) {
                     continue;
                 }
 
@@ -219,7 +219,7 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
     }
 
     private void applyDefaults() {
-        WHITE_LIST.withDefaultItems(
+        whiteList.withDefaultItems(
                 Items.ROTTEN_FLESH,
                 Items.SPIDER_EYE,
                 Items.POISONOUS_POTATO,
@@ -298,7 +298,7 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
                 Items.POINTED_DRIPSTONE
         );
 
-        BLACK_LIST.withDefaultItems(
+        blackList.withDefaultItems(
                 Items.NETHERITE_SWORD,
                 Items.NETHERITE_AXE,
                 Items.NETHERITE_HOE,

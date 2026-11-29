@@ -26,14 +26,14 @@ public class HighLightItemDropFunction extends HighLightFunction {
     @Setter
     private boolean onlyWhitelist;
     @Getter
-    private final SymList<Item> WHITE_LIST;
+    private final SymList<Item> whiteList;
     @Getter
-    private final SymList<Item> BLACK_LIST;
+    private final SymList<Item> blackList;
 
     private HighLightItemDropFunction() {
         super("high_light_item_drop", "高亮周围掉落物", SCAN_RADIUS);
-        WHITE_LIST = new SymList<>(getId(), SymList.Type.WHITELIST);
-        BLACK_LIST = new SymList<>(getId(), SymList.Type.BLACKLIST);
+        whiteList = new SymList<>(getId(), SymList.Type.WHITELIST);
+        blackList = new SymList<>(getId(), SymList.Type.BLACKLIST);
         addOption(new IntOption("scan_radius", "扫描半径",
                 "扫描掉落物的半径",
                 this::getScanRadius, this::setScanRadius, 1, 100, 1));
@@ -48,8 +48,8 @@ public class HighLightItemDropFunction extends HighLightFunction {
                 .line("高亮扫描矩形范围内的物品掉落物")
                 .keyValueLine(ChatFormatting.YELLOW, "扫描半径", ChatFormatting.GRAY, String.valueOf(getScanRadius()))
                 .keyValueLine(ChatFormatting.YELLOW, "仅高亮白名单物品", ChatFormatting.GRAY, onlyWhitelist ? "是" : "否")
-                .display(WHITE_LIST, item -> Component.translatable(BuiltInRegistries.ITEM.getKey(item).toString()).getString())
-                .display(BLACK_LIST, item -> Component.translatable(BuiltInRegistries.ITEM.getKey(item).toString()).getString())
+                .display(whiteList, item -> Component.translatable(BuiltInRegistries.ITEM.getKey(item).toString()).getString())
+                .display(blackList, item -> Component.translatable(BuiltInRegistries.ITEM.getKey(item).toString()).getString())
                 .toString();
     }
 
@@ -67,10 +67,10 @@ public class HighLightItemDropFunction extends HighLightFunction {
             return false;
         }
         // 黑名单一律不高亮
-        if (BLACK_LIST.contains(stack.getItem())) {
+        if (blackList.contains(stack.getItem())) {
             return false;
         }
-        return !onlyWhitelist || WHITE_LIST.contains(stack.getItem());
+        return !onlyWhitelist || whiteList.contains(stack.getItem());
     }
 
     @Override

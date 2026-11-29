@@ -60,16 +60,16 @@ public class SymAutoCommand {
 
     // 黑白名单数据源
     private static final List<BWTarget<?>> WHITELIST_TARGETS = List.of(
-            itemTarget(OneClickDiscardItemsFunction.INSTANCE.getWHITE_LIST()),
-            blockTarget(ScanDestroyFunction.INSTANCE.getWHITE_LIST()),
-            blockTarget(SpeedBridgeFunction.INSTANCE.getBREAK_LIST())
+            itemTarget(OneClickDiscardItemsFunction.INSTANCE.getWhiteList()),
+            blockTarget(ScanDestroyFunction.INSTANCE.getWhiteList()),
+            blockTarget(SpeedBridgeFunction.INSTANCE.getBreakList())
     );
 
     private static final List<BWTarget<?>> BLACKLIST_TARGETS = List.of(
-            itemTarget(AutoEatFunction.INSTANCE.getBLACK_LIST()),
-            itemTarget(OneClickDiscardItemsFunction.INSTANCE.getBLACK_LIST()),
-            entityTarget(AutoAttackFunction.INSTANCE.getBLACK_LIST()),
-            blockTarget(ScanDestroyFunction.INSTANCE.getBLACK_LIST())
+            itemTarget(AutoEatFunction.INSTANCE.getBlackList()),
+            itemTarget(OneClickDiscardItemsFunction.INSTANCE.getBlackList()),
+            entityTarget(AutoAttackFunction.INSTANCE.getBlackList()),
+            blockTarget(ScanDestroyFunction.INSTANCE.getBlackList())
     );
 
     private static final SuggestionProvider<FabricClientCommandSource> FUNCTION_IDS =

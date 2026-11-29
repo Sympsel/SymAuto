@@ -36,7 +36,7 @@ public class AutoVaultFunction extends SymAbstractFunction {
     private boolean limitlessCount;
 
     @Getter
-    private final SymList<Item> WRITE_LIST;
+    private final SymList<Item> writeList;
 
     private AutoVaultFunction() {
         super("auto_vault", "自动蹲点宝库", Tooltip.create()
@@ -46,8 +46,8 @@ public class AutoVaultFunction extends SymAbstractFunction {
         addOption(new BooleanOption("limitless_count", "无限次数开启（仅单人模式可用）",
                 "允许在单人模式下无限次数开启宝库",
                 this::isLimitlessCount, this::setLimitlessCount, false));
-        WRITE_LIST = new SymList<>(getId(), SymList.Type.WHITELIST);
-        WRITE_LIST.withDefaultItems(
+        writeList = new SymList<>(getId(), SymList.Type.WHITELIST);
+        writeList.withDefaultItems(
                 Items.HEAVY_CORE,
                 Items.TRIDENT // 三叉戟
         );
@@ -112,7 +112,7 @@ public class AutoVaultFunction extends SymAbstractFunction {
         }
 
         ItemStack displayItem = vault.getSharedData().getDisplayItem();
-        if (displayItem.isEmpty() || !WRITE_LIST.contains(displayItem.getItem())) {
+        if (displayItem.isEmpty() || !writeList.contains(displayItem.getItem())) {
             return;
         }
         ItemStack key = vault.getConfig().keyItem();

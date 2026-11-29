@@ -41,7 +41,7 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
     private boolean enableFakeSneak;
 
     @Getter
-    private final SymList<Block> BREAK_LIST;
+    private final SymList<Block> breakList;
 
     @Getter
     @Setter
@@ -69,8 +69,8 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
 
     private SpeedBridgeFunction() {
         super("speed_bridge", "快捷搭路");
-        BREAK_LIST = new SymList<>(getId(), SymList.Type.WHITELIST);
-        BREAK_LIST.withDefaultItems(
+        breakList = new SymList<>(getId(), SymList.Type.WHITELIST);
+        breakList.withDefaultItems(
                 Blocks.DANDELION,
                 Blocks.POPPY,
                 Blocks.BLUE_ORCHID,
@@ -134,10 +134,10 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
                 .line("移动时在脚下补方块，支持完整方块、上半砖和下半砖")
                 .keyValueLine("伪潜行放置", enableFakeSneakPlace ? "是" : "否")
                 .keyValueLine("伪潜行", enableFakeSneak ? "是" : "否")
-                .keyValueLine("破坏障碍白名单", enableBreakWhitelist ? "启用（" + BREAK_LIST.size() + "）" : "禁用")
+                .keyValueLine("破坏障碍白名单", enableBreakWhitelist ? "启用（" + breakList.size() + "）" : "禁用")
                 .keyValueLine("冰霜行者模式", frostWalkerMode ? "是" : "否")
                 .keyValueLine("冰霜行者扩散半径", String.valueOf(frostWalkerRadius))
-                .display(BREAK_LIST, block -> block.getName().getString())
+                .display(breakList, block -> block.getName().getString())
                 .toString();
     }
 
@@ -337,7 +337,7 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
 
     private boolean isBreakTarget(Minecraft client, BlockPos pos, BlockState state) {
         return enableBreakWhitelist
-                && BREAK_LIST.contains(state.getBlock())
+                && breakList.contains(state.getBlock())
                 && DestroyUtils.canBreakInstantly(client, pos);
     }
 

@@ -53,13 +53,13 @@ public class ConfigManager {
     }
 
     private static final List<SymListHandle<?>> BW_LISTS = List.of(
-            new SymListHandle<>(OneClickDiscardItemsFunction.INSTANCE.getWHITE_LIST(), ITEM_TO_ID, ITEM_FROM_ID),
-            new SymListHandle<>(OneClickDiscardItemsFunction.INSTANCE.getBLACK_LIST(), ITEM_TO_ID, ITEM_FROM_ID),
-            new SymListHandle<>(AutoEatFunction.INSTANCE.getBLACK_LIST(), ITEM_TO_ID, ITEM_FROM_ID),
-            new SymListHandle<>(AutoAttackFunction.INSTANCE.getBLACK_LIST(), ENTITY_TO_ID, ENTITY_FROM_ID),
-            new SymListHandle<>(ScanDestroyFunction.INSTANCE.getWHITE_LIST(), BLOCK_TO_ID, BLOCK_FROM_ID),
-            new SymListHandle<>(ScanDestroyFunction.INSTANCE.getBLACK_LIST(), BLOCK_TO_ID, BLOCK_FROM_ID),
-            new SymListHandle<>(SpeedBridgeFunction.INSTANCE.getBREAK_LIST(), BLOCK_TO_ID, BLOCK_FROM_ID)
+            new SymListHandle<>(OneClickDiscardItemsFunction.INSTANCE.getWhiteList(), ITEM_TO_ID, ITEM_FROM_ID),
+            new SymListHandle<>(OneClickDiscardItemsFunction.INSTANCE.getBlackList(), ITEM_TO_ID, ITEM_FROM_ID),
+            new SymListHandle<>(AutoEatFunction.INSTANCE.getBlackList(), ITEM_TO_ID, ITEM_FROM_ID),
+            new SymListHandle<>(AutoAttackFunction.INSTANCE.getBlackList(), ENTITY_TO_ID, ENTITY_FROM_ID),
+            new SymListHandle<>(ScanDestroyFunction.INSTANCE.getWhiteList(), BLOCK_TO_ID, BLOCK_FROM_ID),
+            new SymListHandle<>(ScanDestroyFunction.INSTANCE.getBlackList(), BLOCK_TO_ID, BLOCK_FROM_ID),
+            new SymListHandle<>(SpeedBridgeFunction.INSTANCE.getBreakList(), BLOCK_TO_ID, BLOCK_FROM_ID)
     );
 
     public static void load() {

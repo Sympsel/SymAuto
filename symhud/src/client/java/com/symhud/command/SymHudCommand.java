@@ -51,14 +51,14 @@ public final class SymHudCommand {
     }
 
     private static final List<BWTarget<?>> WHITELIST_TARGETS = List.of(
-            itemTarget(HighLightItemDropFunction.INSTANCE.getWHITE_LIST()),
-            entityTarget(HighLightMasterFunction.INSTANCE.getWHITE_LIST())
+            itemTarget(HighLightItemDropFunction.INSTANCE.getWhiteList()),
+            entityTarget(HighLightMasterFunction.INSTANCE.getWhiteList())
     );
 
     private static final List<BWTarget<?>> BLACKLIST_TARGETS = List.of(
-            itemTarget(HighLightItemDropFunction.INSTANCE.getBLACK_LIST()),
-            entityTarget(HighLightMasterFunction.INSTANCE.getBLACK_LIST()),
-            enchantmentTarget(HighLightSpecificVillagersFunction.INSTANCE.getBLACK_LIST())
+            itemTarget(HighLightItemDropFunction.INSTANCE.getBlackList()),
+            entityTarget(HighLightMasterFunction.INSTANCE.getBlackList()),
+            enchantmentTarget(HighLightSpecificVillagersFunction.INSTANCE.getBlackList())
     );
 
     private static final SuggestionProvider<FabricClientCommandSource> FUNCTION_IDS =

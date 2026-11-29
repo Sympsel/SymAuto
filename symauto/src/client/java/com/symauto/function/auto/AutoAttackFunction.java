@@ -19,7 +19,7 @@ public class AutoAttackFunction extends SymAbstractFunction {
     public static final AutoAttackFunction INSTANCE = new AutoAttackFunction();
 
     @Getter
-    private final SymList<EntityType<?>> BLACK_LIST = new SymList<>("auto_attack_safety_blacklist", SymList.Type.BLACKLIST);
+    private final SymList<EntityType<?>> blackList = new SymList<>("auto_attack_safety_blacklist", SymList.Type.BLACKLIST);
 
     /**
      * true=安全模式(防检测，有GUI不攻击)；false=危险模式(直发包，可后台挂机)
@@ -31,7 +31,7 @@ public class AutoAttackFunction extends SymAbstractFunction {
 
     private AutoAttackFunction() {
         super("auto_attack", "自动攻击");
-        BLACK_LIST.withDefaultItems(
+        blackList.withDefaultItems(
                 // 玩家
                 EntityTypes.PLAYER,
                 // 展示类
@@ -65,7 +65,7 @@ public class AutoAttackFunction extends SymAbstractFunction {
         if (target == null || !target.isAlive()) {
             return;
         }
-        if (BLACK_LIST.contains(target.getType())) {
+        if (blackList.contains(target.getType())) {
             return;
         }
         if (safeMode) {
@@ -85,7 +85,7 @@ public class AutoAttackFunction extends SymAbstractFunction {
             tooltip.keyValueLine(ChatFormatting.WHITE, "当前模式", ChatFormatting.RED, "危险");
         }
         tooltip.line(ChatFormatting.YELLOW, "死亡时自动关闭");
-        tooltip.display(BLACK_LIST, entityTypes -> Component.translatable(entityTypes.getDescriptionId()).getString());
+        tooltip.display(blackList, entityTypes -> Component.translatable(entityTypes.getDescriptionId()).getString());
         return tooltip.toString();
     }
 
@@ -94,4 +94,3 @@ public class AutoAttackFunction extends SymAbstractFunction {
         return autoEat.isEnable() && autoEat instanceof AutoEatFunction f && f.isEating();
     }
 }
-

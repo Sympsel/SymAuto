@@ -44,7 +44,7 @@ public class AutoEatFunction extends SymAbstractFunction {
     private boolean eating = false;
 
     @Getter
-    private final SymList<Item> BLACK_LIST;
+    private final SymList<Item> blackList;
 
     private static final Set<Item> MAIN_HAND_USABLE_ITEMS = Set.of(
             Items.BOW,
@@ -81,7 +81,7 @@ public class AutoEatFunction extends SymAbstractFunction {
     public String tooltip() {
         return Tooltip.create()
                 .line("饥饿值低于阈值（" + HUNGER_THRESHOLD_DEFAULT + "）时自动进食")
-                .display(BLACK_LIST, item -> Component.translatable(item.getDescriptionId()).getString())
+                .display(blackList, item -> Component.translatable(item.getDescriptionId()).getString())
                 .toString();
     }
 
@@ -94,9 +94,9 @@ public class AutoEatFunction extends SymAbstractFunction {
 
     private AutoEatFunction() {
         String id = "auto_eat";
-        BLACK_LIST = new SymList<>(id, SymList.Type.BLACKLIST);
+        blackList = new SymList<>(id, SymList.Type.BLACKLIST);
         super(id, "自动吃食物");
-        BLACK_LIST.withDefaultItems(
+        blackList.withDefaultItems(
                 Items.GOLDEN_APPLE,
                 Items.ENCHANTED_GOLDEN_APPLE,
                 Items.ROTTEN_FLESH,
@@ -237,7 +237,7 @@ public class AutoEatFunction extends SymAbstractFunction {
     private boolean isEdible(ItemStack stack) {
         if (stack.isEmpty()) return false;
         if (!stack.has(DataComponents.FOOD)) return false;
-        if (BLACK_LIST.contains(stack.getItem())) return false;
+        if (blackList.contains(stack.getItem())) return false;
         return true;
     }
 

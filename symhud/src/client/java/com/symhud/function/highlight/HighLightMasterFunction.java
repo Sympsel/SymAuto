@@ -46,19 +46,19 @@ public class HighLightMasterFunction extends HighLightFunction {
     );
     // 黑白名单
     @Getter
-    private final SymList<EntityType<?>> BLACK_LIST;
+    private final SymList<EntityType<?>> blackList;
     @Getter
-    private final SymList<EntityType<?>> WHITE_LIST;
+    private final SymList<EntityType<?>> whiteList;
 
     private HighLightMasterFunction() {
         super("high_light_master", "高亮周围敌对生物", SCAN_RADIUS);
-        BLACK_LIST = new SymList<>(getId(), SymList.Type.BLACKLIST);
-        WHITE_LIST = new SymList<>(getId(), SymList.Type.WHITELIST);
-        BLACK_LIST.withDefaultItems(
+        blackList = new SymList<>(getId(), SymList.Type.BLACKLIST);
+        whiteList = new SymList<>(getId(), SymList.Type.WHITELIST);
+        blackList.withDefaultItems(
                 EntityTypes.ZOMBIFIED_PIGLIN, // 僵尸猪灵
                 EntityTypes.PIGLIN // 猪灵
         );
-        WHITE_LIST.withDefaultItems(
+        whiteList.withDefaultItems(
                 EntityTypes.WARDEN // 监守者（不属于怪物分类，强制高亮）
         );
         addOption(new IntOption("scan_radius", "扫描半径",
@@ -75,8 +75,8 @@ public class HighLightMasterFunction extends HighLightFunction {
                 .line("高亮矩形范围内分类为敌对的怪物")
                 .keyValueLine(ChatFormatting.YELLOW, "扫描半径", ChatFormatting.GRAY, String.valueOf(getScanRadius()))
                 .keyValueLine(ChatFormatting.YELLOW, "仅在主手持有武器时高亮", ChatFormatting.GRAY, onlyWhenHoldingWeapon ? "是" : "否")
-                .display(BLACK_LIST, type -> Component.translatable(type.getDescriptionId()).getString())
-                .display(WHITE_LIST, type -> Component.translatable(type.getDescriptionId()).getString())
+                .display(blackList, type -> Component.translatable(type.getDescriptionId()).getString())
+                .display(whiteList, type -> Component.translatable(type.getDescriptionId()).getString())
                 .toString();
     }
 
@@ -95,10 +95,10 @@ public class HighLightMasterFunction extends HighLightFunction {
 
     private boolean shouldHighlight(Mob mob) {
         EntityType<?> type = mob.getType();
-        if (BLACK_LIST.contains(type)) {
+        if (blackList.contains(type)) {
             return false;
         }
-        if (WHITE_LIST.contains(type)) {
+        if (whiteList.contains(type)) {
             return true;
         }
         return type.getCategory() == MobCategory.MONSTER;
