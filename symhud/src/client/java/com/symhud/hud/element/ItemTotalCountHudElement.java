@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 
 public class ItemTotalCountHudElement  extends AbstractTextHudElement {
     public ItemTotalCountHudElement() {
-        super("item_total_count", "物品总数", "显示手持物品在背包里的总数，不包括容器内的",
+        super("item-total-count", "物品总数", "显示手持物品在背包里的总数，不包括容器内的",
                 HudAnchor.TOP_LEFT, 1, 73, 0xFFFFD166, 0x00000000);
     }
 

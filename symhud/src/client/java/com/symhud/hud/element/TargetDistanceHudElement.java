@@ -14,7 +14,7 @@ import java.util.Locale;
  */
 public class TargetDistanceHudElement extends AbstractTextHudElement {
     public TargetDistanceHudElement() {
-        super("target_distance", "目标距离", "准心到方块或实体目标的距离（最远 64 格）",
+        super("target-distance", "目标距离", "准心到方块或实体目标的距离（最远 64 格）",
                 HudAnchor.TOP_LEFT, 0, 62, 0xFFA8D157, 0x00000000);
     }
 

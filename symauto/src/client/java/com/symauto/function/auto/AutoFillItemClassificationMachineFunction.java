@@ -21,7 +21,7 @@ public class AutoFillItemClassificationMachineFunction extends SymAbstractFuncti
     private boolean executed = false;
 
     private AutoFillItemClassificationMachineFunction() {
-        super("auto_fill_item_classification_machine", "自动填充物品分类机", Tooltip.create().line( "自动将手持物品填充到漏斗对应格子，目前仅支持64堆叠").toString());
+        super("auto-fill-item-classification-machine", "自动填充物品分类机", Tooltip.create().line("自动将手持物品填充到漏斗对应格子，目前仅支持64堆叠").toString());
     }
 
     @Override

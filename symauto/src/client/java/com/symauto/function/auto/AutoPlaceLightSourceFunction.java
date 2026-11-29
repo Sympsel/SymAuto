@@ -1,11 +1,11 @@
 package com.symauto.function.auto;
+import com.symbase.annotation.IntConfigurationItem;
+import com.symbase.annotation.BooleanConfigurationItem;
 
 import com.symauto.core.Constants;
 import com.symauto.function.util.DestroyUtils;
 import com.symauto.function.util.PlaceUtils;
 import com.symauto.function.util.ScanUtils;
-import com.symbase.config.option.BooleanOption;
-import com.symbase.config.option.IntOption;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.ClientGuard;
 import com.symbase.function.util.Tooltip;
@@ -69,33 +69,34 @@ public class AutoPlaceLightSourceFunction extends SymAbstractFunction {
 
     @Getter
     @Setter
-    private int placeIfLightLevelLessThan = 3;
+    @IntConfigurationItem(key = "place-if-light-level-less-than", label = "亮度阈值",
+        description = "低于该亮度值的方块将被放置（方块光与天空光取较大值，随昼夜变化）",
+        min = 0, max = 15, defaultValue = 3)
+    private int placeIfLightLevelLessThan;
 
     /** 亮度判定是否把天空光算进去（关闭后只看方块光） */
     @Getter
     @Setter
-    private boolean countSkyLight = true;
+    @BooleanConfigurationItem(key = "count-sky-light", label = "计入天空光",
+        description = "开启时白天室外/被天空光照亮的地方不插", defaultValue = true)
+    private boolean countSkyLight;
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "auto-place-torch", label = "自动插火把",
+        description = "主手不是白名单光源时，自动从背包切出火把插上再切回原来的物品（火把需在白名单内）", defaultValue = false)
     private boolean autoPlaceTorch;
 
     private final SymList<BlockItem> whiteList;
 
     private AutoPlaceLightSourceFunction() {
-        super("auto_place_light_source", "自动放置光源");
+        super("auto-place-light-source", "自动放置光源");
 
-        whiteList = new SymList<>(this.getId(), "auto_place_light_source_white_list");
+        whiteList = addList(new SymList<BlockItem>(this.getId(), SymList.Type.WHITELIST)).withLabel("光源白名单");
         whiteList.withDefaultItems(createDefaultWhiteList());
-        addOption(new IntOption("place_if_light_level_less_than", "亮度阈值",
-                "低于该亮度值的方块将被放置（方块光与天空光取较大值，随昼夜变化）",
-                this::getPlaceIfLightLevelLessThan, this::setPlaceIfLightLevelLessThan, 0, 15, 1));
-        addOption(new BooleanOption("count_sky_light", "计入天空光",
-                "开启时白天室外/被天空光照亮的地方不插",
-                this::isCountSkyLight, this::setCountSkyLight, false));
-        addOption(new BooleanOption("auto_place_torch", "自动插火把",
-                "主手不是白名单光源时，自动从背包切出火把插上再切回原来的物品（火把需在白名单内）",
-                this::isAutoPlaceTorch, this::setAutoPlaceTorch, false));
+
+
+
     }
 
     @Override
@@ -103,10 +104,6 @@ public class AutoPlaceLightSourceFunction extends SymAbstractFunction {
         return Tooltip.create()
                 .line("自动放置光源")
                 .keyValueLine("放置半径", String.valueOf(radius))
-                .keyValueLine("亮度阈值，低于该值则放置", String.valueOf(placeIfLightLevelLessThan))
-                .keyValueLine("计入天空光", countSkyLight ? "是" : "否")
-                .keyValueLine("自动插火把", autoPlaceTorch ? "是" : "否")
-                .display(whiteList, item -> item.getBlock().getName().getString())
                 .toString();
     }
 

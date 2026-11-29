@@ -1,4 +1,5 @@
 package com.symhud.function.highlight.base;
+import com.symbase.annotation.IntConfigurationItem;
 
 import com.symbase.function.base.SymAbstractFunction;
 import com.symhud.render.glow.EntityGlowRegistry;
@@ -18,6 +19,8 @@ import java.util.function.Predicate;
 public abstract class HighLightFunction extends SymAbstractFunction {
     @Getter
     @Setter
+    @IntConfigurationItem(key = "scan-radius", label = "扫描半径",
+        description = "扫描半径", min = 1, max = 100, defaultValue = 1)
     private int scanRadius;
     @Getter
     @Setter

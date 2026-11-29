@@ -11,7 +11,7 @@ public class OneClickAggregation extends SymAbstractFunction {
     public static final OneClickAggregation INSTANCE = new OneClickAggregation();
 
     private OneClickAggregation() {
-        super("one_click_aggregation", "一键将原材料合成块 / 锭", Tooltip.create()
+        super("one-click-aggregation", "一键将原材料合成块 / 锭", Tooltip.create()
                 .line("Shift + A 将背包中所有原材料聚合（仅聚合可逆的）")
                 .line("支持粒->锭->方块，粗矿->粗矿块")
                 .toString());

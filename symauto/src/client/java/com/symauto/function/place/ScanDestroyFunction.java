@@ -1,10 +1,11 @@
 package com.symauto.function.place;
 
+import com.symbase.annotation.IntConfigurationItem;
+import com.symbase.annotation.BooleanConfigurationItem;
+
 import com.symauto.function.auto.AutoEatFunction;
 import com.symauto.function.util.DestroyUtils;
 import com.symauto.function.util.ScanUtils;
-import com.symbase.config.option.BooleanOption;
-import com.symbase.config.option.IntOption;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.ClientGuard;
 import com.symbase.function.util.Tooltip;
@@ -33,18 +34,26 @@ public class ScanDestroyFunction extends SymAbstractFunction {
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "exclude-below-current-y", label = "排除扫描当前y值以下方块",
+            description = "扫描时排除当前 y 值以下的方块", defaultValue = true)
     private boolean excludeBelowCurrentY;
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "disable-break-cooldown", label = "禁用挖掘冷却",
+            description = "跳过方块破坏之间的冷却", defaultValue = false)
     private boolean disableBreakCooldown;
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "high-value-tools-protect", label = "工具保护",
+            description = "工具耐久低于10%时停止破坏", defaultValue = true)
     private boolean toolsProtect;
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "only-whitelist", label = "仅破坏白名单方块",
+            description = "只破坏白名单内的方块", defaultValue = false)
     private boolean onlyWhitelist;
 
     @Getter
@@ -54,6 +63,8 @@ public class ScanDestroyFunction extends SymAbstractFunction {
 
     @Getter
     @Setter
+    @IntConfigurationItem(key = "max-actions-per-tick", label = "每tick最大可挖掘数",
+            description = "每 tick 最多破坏的秒破方块数", min = 1, max = 64, defaultValue = 20)
     private int maxActionsPerTick = 20;
 
     private static final int TIP_COOLDOWN = 100;
@@ -63,9 +74,9 @@ public class ScanDestroyFunction extends SymAbstractFunction {
     private Direction breakingFace = Direction.UP;
 
     private ScanDestroyFunction() {
-        super("scan_destroy", "扫描式破坏");
-        whiteList = new SymList<>(getId(), SymList.Type.WHITELIST);
-        blackList = new SymList<>(getId(), SymList.Type.BLACKLIST);
+        super("scan-destroy", "扫描式破坏");
+        whiteList = addList(new SymList<Block>(getId(), SymList.Type.WHITELIST));
+        blackList = addList(new SymList<Block>(getId(), SymList.Type.BLACKLIST));
         // 提供默认黑名单，防止挖到信标及底座、容器类方块
         blackList.withDefaultItems(
                 Blocks.BEACON,
@@ -95,34 +106,15 @@ public class ScanDestroyFunction extends SymAbstractFunction {
         for (Block block : Blocks.COPPER_CHEST.asList()) {
             blackList.add(block);
         }
-        addOption(new BooleanOption("exclude_below_current_y", "排除扫描当前y值以下方块",
-                "扫描时排除当前 y 值以下的方块",
-                this::isExcludeBelowCurrentY, this::setExcludeBelowCurrentY, true));
-        addOption(new BooleanOption("disable_break_cooldown", "禁用挖掘冷却",
-                "跳过方块破坏之间的冷却",
-                this::isDisableBreakCooldown, this::setDisableBreakCooldown, false));
-        addOption(new BooleanOption("only_whitelist", "仅破坏白名单方块",
-                "只破坏白名单内的方块",
-                this::isOnlyWhitelist, this::setOnlyWhitelist, false));
-        addOption(new BooleanOption("enable_high_value_tools_protect", "工具保护",
-                "工具耐久低于10%时停止破坏",
-                this::isToolsProtect, this::setToolsProtect, true));
-        addOption(new IntOption("max_actions_per_tick", "每tick最大可挖掘数",
-                "每 tick 最多破坏的秒破方块数",
-                this::getMaxActionsPerTick, this::setMaxActionsPerTick, 1, 64, 1));
+
+
     }
 
     @Override
     protected String tooltip() {
         return Tooltip.create()
                 .line("破坏自身范围内所有可破坏的方块，优先准心所指向的方块，平地神器")
-                .keyValueLine("排除扫描当前y值以下方块", excludeBelowCurrentY ? "是" : "否")
-                .keyValueLine("禁用挖掘冷却", disableBreakCooldown ? "是" : "否")
-                .keyValueLine("仅破坏白名单方块", onlyWhitelist ? "是" : "否")
-                .keyValueLine("工具保护", toolsProtect ? "是" : "否")
                 .line(ChatFormatting.YELLOW, "死亡时自动关闭")
-                .display(whiteList, block -> block.getName().getString())
-                .display(blackList, block -> block.getName().getString())
                 .toString();
     }
 

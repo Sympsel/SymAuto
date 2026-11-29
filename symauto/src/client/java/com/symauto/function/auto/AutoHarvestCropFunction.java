@@ -1,7 +1,7 @@
 package com.symauto.function.auto;
 
-import com.symbase.config.option.BooleanOption;
-import com.symbase.config.option.IntOption;
+import com.symbase.annotation.BooleanConfigurationItem;
+import com.symbase.annotation.IntConfigurationItem;
 import com.symauto.core.Constants;
 import com.symauto.function.util.DestroyUtils;
 import com.symauto.function.util.PlaceUtils;
@@ -56,23 +56,55 @@ public class AutoHarvestCropFunction extends SymAbstractFunction {
      */
     @Getter
     @Setter
+    @IntConfigurationItem(
+            key = "refill-min-count",
+            label = "补充阈值",
+            description = "手持物品数量低于该值时从背包补充",
+            min = 1,
+            max = 64,
+            defaultValue = 4
+    )
     private int refillMinCount = 4;
 
     @Getter
     @Setter
-    private boolean enableDiscardResultIfNotSeed;
+    @BooleanConfigurationItem(
+            key = "discard-result-if-not-seed",
+            label = "自动丢出非种子产物",
+            description = "自动把收获到的非种子产物丢出", defaultValue = false)
+    private boolean discardResultIfNotSeed;
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(
+            key = "refill",
+            label = "自动补充种子和骨粉",
+            description = "种子或骨粉不足时自动从背包补充",
+            defaultValue = true
+    )
     private boolean autoRefill;
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(
+            key = "only-ripening-crop",
+            label = "仅使用骨粉催熟作物",
+            description = "只使用骨粉催熟，不收获也不补种",
+            defaultValue = false
+    )
     private boolean onlyRipeningCrop;
 
     @Getter
     @Setter
-    private int maxActionsPerTick = 32;
+    @IntConfigurationItem(
+            key = "max-actions-per-tick",
+            label = "每 tick 最大交互数",
+            description = "每 tick 最多的收获/补种/催熟次数",
+            min = 1,
+            max = 128,
+            defaultValue = 32
+    )
+    private int maxActionsPerTick;
 
     private int boneMealSlot = -1;
 
@@ -105,33 +137,13 @@ public class AutoHarvestCropFunction extends SymAbstractFunction {
     );
 
     private AutoHarvestCropFunction() {
-        super("auto_harvest_corp", "自动收获作物");
-        addOption(new BooleanOption("auto_refill", "自动补充种子和骨粉",
-                "种子或骨粉不足时自动从背包补充",
-                this::isAutoRefill, this::setAutoRefill, true));
-        addOption(new BooleanOption("enable_discard_result_if_not_seed", "自动丢出非种子产物",
-                "自动把收获到的非种子产物丢出",
-                this::isEnableDiscardResultIfNotSeed, this::setEnableDiscardResultIfNotSeed, false));
-        addOption(new BooleanOption("only_ripening_crop", "仅使用骨粉催熟作物",
-                "只使用骨粉催熟，不收获也不补种",
-                this::isOnlyRipeningCrop, this::setOnlyRipeningCrop, false));
-        addOption(new IntOption("max_actions_per_tick", "每 tick 最大交互数",
-                "每 tick 最多的收获/补种/催熟次数",
-                this::getMaxActionsPerTick, this::setMaxActionsPerTick, 1, 128, 1));
-        addOption(new IntOption("refill_min_count", "补充阈值",
-                "手持物品数量低于该值时从背包补充",
-                this::getRefillMinCount, this::setRefillMinCount, 1, 64, 1));
+        super("auto-harvest-crop", "自动收获作物");
     }
 
     @Override
     protected String tooltip() {
         return Tooltip.create()
                 .line("自动收获范围内成熟作物并补种，可用骨粉催熟")
-                .keyValueLine("自动补充种子和骨粉", autoRefill ? "是" : "否")
-                .keyValueLine("自动丢出非种子产物", enableDiscardResultIfNotSeed ? "是" : "否")
-                .keyValueLine("仅使用骨粉催熟作物", onlyRipeningCrop ? "是" : "否")
-                .keyValueLine("每 tick 最大交互数", String.valueOf(maxActionsPerTick))
-                .keyValueLine("补充阈值", String.valueOf(refillMinCount))
                 .toString();
     }
 
@@ -151,7 +163,7 @@ public class AutoHarvestCropFunction extends SymAbstractFunction {
         if (autoRefill) {
             ensureSupplies(client);
         }
-        if (enableDiscardResultIfNotSeed) {
+        if (discardResultIfNotSeed) {
             discardByproducts(client);
         }
         Vec3 eye = client.player.getEyePosition();

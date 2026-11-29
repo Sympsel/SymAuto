@@ -1,6 +1,6 @@
 package com.symauto.function.misc;
+import com.symbase.annotation.BooleanConfigurationItem;
 
-import com.symbase.config.option.BooleanOption;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.Tooltip;
 import com.symauto.mixin.accessor.VaultServerDataAccessor;
@@ -33,20 +33,20 @@ public class AutoVaultFunction extends SymAbstractFunction {
     // 仅单人模式可用
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "limitless-count", label = "无限次数开启（仅单人模式可用）",
+        description = "允许在单人模式下无限次数开启宝库", defaultValue = false)
     private boolean limitlessCount;
 
     @Getter
     private final SymList<Item> writeList;
 
     private AutoVaultFunction() {
-        super("auto_vault", "自动蹲点宝库", Tooltip.create()
+        super("auto-vault", "自动蹲点宝库", Tooltip.create()
                 .line("指针瞄准宝库，当显示物品为白名单内物品时，打开宝库")
                 .toString()
         );
-        addOption(new BooleanOption("limitless_count", "无限次数开启（仅单人模式可用）",
-                "允许在单人模式下无限次数开启宝库",
-                this::isLimitlessCount, this::setLimitlessCount, false));
-        writeList = new SymList<>(getId(), SymList.Type.WHITELIST);
+
+        writeList = addList(new SymList<Item>(getId(), SymList.Type.WHITELIST));
         writeList.withDefaultItems(
                 Items.HEAVY_CORE,
                 Items.TRIDENT // 三叉戟
@@ -57,8 +57,6 @@ public class AutoVaultFunction extends SymAbstractFunction {
     protected String tooltip() {
         return Tooltip.create()
                 .line("指针瞄准宝库，当显示物品为白名单内物品时，打开宝库")
-                .keyValueLine(ChatFormatting.YELLOW, "宝库无限开启（仅单人模式可用）",
-                        ChatFormatting.GRAY, limitlessCount ? "是" : "否")
                 .toString();
     }
 

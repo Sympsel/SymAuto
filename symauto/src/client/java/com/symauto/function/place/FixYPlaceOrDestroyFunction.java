@@ -21,7 +21,7 @@ public class FixYPlaceOrDestroyFunction extends SymAbstractFunction {
     private static boolean mining = false;
 
     private FixYPlaceOrDestroyFunction() {
-        super("fix_y_place_or_destroy", "锁定 Y 轴放置/破坏",
+        super("fix-y-place-or-destroy", "锁定 Y 轴放置/破坏",
                 Tooltip.create()
                         .line("每次长按破坏/放置按键会阻止影响首次破坏/放置的Y轴之外的方块")
                         .line(ChatFormatting.YELLOW, "如果与投影的轻松放置冲突，需要启用“轻松放置-重写后（Easy Place - Easy Place Post Rewrite）")

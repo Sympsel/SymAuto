@@ -1,5 +1,6 @@
 package com.symauto.function.auto;
 
+import com.symbase.annotation.IntConfigurationItem;
 import com.symbase.config.option.IntOption;
 import com.symauto.core.Constants;
 import com.symbase.function.util.ContainerActions;
@@ -37,12 +38,20 @@ public class AutoCraftingFunction extends SymAbstractFunction {
     // 失败、缺料、补料超时后的退避时间
     private static final int WAIT_TICKS_DEFAULT = 0;
 
-    @Getter
-    @Setter
-    private int settleTicks = SETTLE_TICKS_DEFAULT;
-    @Getter
-    @Setter
-    private int waitTicks = WAIT_TICKS_DEFAULT;
+    @Getter @Setter
+    @IntConfigurationItem(key = "settle-ticks",
+            label = "服务器同步等待（tick，过高影响效率）",
+            description = "服务器同步等待，延迟越高调越高",
+            min = 0, max = 10,
+            defaultValue = SETTLE_TICKS_DEFAULT)
+    private int settleTicks;
+    @Getter @Setter
+    @IntConfigurationItem(key = "wait-ticks",
+            label = "失败、缺料、补料超时后的退避时间（tick）",
+            description = "失败、缺料、补料超时后的退避时间",
+            min = 0, max = 10,
+            defaultValue = WAIT_TICKS_DEFAULT)
+    private int waitTicks;
 
     private static final int LOG_LIMIT = 200;
     private static final Object LOG_LOCK = new Object();
@@ -181,13 +190,7 @@ public class AutoCraftingFunction extends SymAbstractFunction {
     private long loadedRevision = -1;
 
     private AutoCraftingFunction() {
-        super("auto_crafting", "自动合成");
-        addOption(new IntOption("settleTicks", "服务器同步等待（tick，过高影响效率）",
-                "服务器同步等待，延迟越高调越高",
-                this::getSettleTicks, this::setSettleTicks, 0, 10, 1));
-        addOption(new IntOption("waitTicks", "失败、缺料、补料超时后的退避时间（tick）",
-                "失败、缺料、补料超时后的退避时间",
-                this::getWaitTicks, this::setWaitTicks, 0, 10, 1));
+        super("auto-crafting", "自动合成");
         presets = new ArrayList<>();
     }
 
@@ -195,8 +198,6 @@ public class AutoCraftingFunction extends SymAbstractFunction {
     protected String tooltip() {
         return Tooltip.create()
                 .line("打开工作台自动线性轮询执行预设管理器里的合成配方，全自动输入输出，输出可接漏斗矿车")
-                .keyValueLine(ChatFormatting.YELLOW, "服务器同步等待（延迟越高调越高）", ChatFormatting.GRAY, String.valueOf(settleTicks))
-                .keyValueLine(ChatFormatting.YELLOW, "失败、缺料、补料超时后的退避时间", ChatFormatting.GRAY, String.valueOf(waitTicks))
                 .line(ChatFormatting.GOLD, "支持配置是否递归合成原材料")
                 .line(ChatFormatting.GOLD, "支持配置是否丢出产物")
                 .line(ChatFormatting.GOLD, "支持配置合成次数")

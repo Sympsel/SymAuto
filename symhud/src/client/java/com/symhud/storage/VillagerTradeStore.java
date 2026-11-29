@@ -17,7 +17,7 @@ public final class VillagerTradeStore extends AbstractJsonStore {
     private static final Map<String, Entry> DATA = new java.util.concurrent.ConcurrentHashMap<>();
 
     private VillagerTradeStore() {
-        super(Constants.MOD_ID, "highlight", "villager_trades.json");
+        super(Constants.MOD_ID, "highlight", "villager-trades.json");
     }
 
     static class Entry {
@@ -78,7 +78,7 @@ public final class VillagerTradeStore extends AbstractJsonStore {
         Path legacy = FabricLoader.getInstance().getConfigDir()
                 .resolve("symauto")
                 .resolve("highlight")
-                .resolve("villager_trades.json");
+                .resolve("villager-trades.json");
         if (!Files.exists(legacy)) {
             return;
         }

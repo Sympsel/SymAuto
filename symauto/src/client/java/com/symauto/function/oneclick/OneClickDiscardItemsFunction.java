@@ -1,8 +1,8 @@
 package com.symauto.function.oneclick;
+import com.symbase.annotation.BooleanConfigurationItem;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
-import com.symbase.config.option.BooleanOption;
 import com.symbase.function.util.BundleAccess;
 import com.symbase.function.util.BundleContentsHelper;
 import com.symbase.function.util.ContainerActions;
@@ -35,6 +35,8 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
     private boolean wasDown = false;
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "discard-item-in-bundles", label = "丢弃收纳袋中的物品",
+        description = "丢弃时是否连同收纳袋里的物品一起丢弃", defaultValue = true)
     private boolean discardItemInBundles = true;
 
     @Getter
@@ -45,18 +47,11 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
             new KeyCombination("key.keyboard.q", GLFW.GLFW_MOD_ALT);
 
     private OneClickDiscardItemsFunction() {
-        String id = "one_click_discard_items";
-        whiteList = new SymList<>(id, SymList.Type.WHITELIST);
-        blackList = new SymList<>(id, SymList.Type.BLACKLIST);
+        String id = "one-click-discard-items";
         super(id, "一键丢弃垃圾物品");
-        addOption(new BooleanOption(
-                "discard_item_in_bundles",
-                "丢弃收纳袋中的物品",
-                "丢弃时是否连同收纳袋里的物品一起丢弃",
-                this::isDiscardItemInBundles,
-                this::setDiscardItemInBundles,
-                true
-        ));
+        whiteList = addList(new SymList<Item>(id, SymList.Type.WHITELIST));
+        blackList = addList(new SymList<Item>(id, SymList.Type.BLACKLIST));
+
         applyDefaults();
     }
 
@@ -64,8 +59,6 @@ public class OneClickDiscardItemsFunction extends SymAbstractFunction {
     public String tooltip() {
         return Tooltip.create()
                 .line("Alt + Q 一键丢弃白名单内（" + whiteList.size() + "）物品")
-                .keyValueLine("是否丢弃收纳袋里的垃圾物品", discardItemInBundles ? "是" : "否")
-                .display(blackList, item -> Component.translatable(item.getDescriptionId()).getString())
 
                 .toString();
     }

@@ -1,8 +1,7 @@
 package com.symhud.function.highlight;
+import com.symbase.annotation.BooleanConfigurationItem;
 
 import com.symhud.function.highlight.base.HighLightFunction;
-import com.symbase.config.option.BooleanOption;
-import com.symbase.config.option.IntOption;
 import com.symbase.function.util.Tooltip;
 import com.symbase.model.common.SymList;
 import lombok.Getter;
@@ -30,6 +29,8 @@ public class HighLightMasterFunction extends HighLightFunction {
     // 配置项：是否仅在主手持有武器时才高亮
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "only-when-holding-weapon", label = "仅在主手持有武器时高亮",
+        description = "只在主手持有武器时高亮", defaultValue = false)
     private boolean onlyWhenHoldingWeapon;
 
     private static final Set<TagKey<Item>> WEAPON_TAGS = Set.of(
@@ -51,9 +52,9 @@ public class HighLightMasterFunction extends HighLightFunction {
     private final SymList<EntityType<?>> whiteList;
 
     private HighLightMasterFunction() {
-        super("high_light_master", "高亮周围敌对生物", SCAN_RADIUS);
-        blackList = new SymList<>(getId(), SymList.Type.BLACKLIST);
-        whiteList = new SymList<>(getId(), SymList.Type.WHITELIST);
+        super("high-light-master", "高亮周围敌对生物", SCAN_RADIUS);
+        blackList = addList(new SymList<EntityType<?>>(getId(), SymList.Type.BLACKLIST));
+        whiteList = addList(new SymList<EntityType<?>>(getId(), SymList.Type.WHITELIST));
         blackList.withDefaultItems(
                 EntityTypes.ZOMBIFIED_PIGLIN, // 僵尸猪灵
                 EntityTypes.PIGLIN // 猪灵
@@ -61,22 +62,14 @@ public class HighLightMasterFunction extends HighLightFunction {
         whiteList.withDefaultItems(
                 EntityTypes.WARDEN // 监守者（不属于怪物分类，强制高亮）
         );
-        addOption(new IntOption("scan_radius", "扫描半径",
-                "扫描敌对怪物的半径",
-                this::getScanRadius, this::setScanRadius, 1, 100, 1));
-        addOption(new BooleanOption("only_when_holding_weapon", "仅在主手持有武器时高亮",
-                "只在主手持有武器时高亮",
-                this::isOnlyWhenHoldingWeapon, this::setOnlyWhenHoldingWeapon, false));
+
+
     }
 
     @Override
     protected String tooltip() {
         return Tooltip.create()
                 .line("高亮矩形范围内分类为敌对的怪物")
-                .keyValueLine(ChatFormatting.YELLOW, "扫描半径", ChatFormatting.GRAY, String.valueOf(getScanRadius()))
-                .keyValueLine(ChatFormatting.YELLOW, "仅在主手持有武器时高亮", ChatFormatting.GRAY, onlyWhenHoldingWeapon ? "是" : "否")
-                .display(blackList, type -> Component.translatable(type.getDescriptionId()).getString())
-                .display(whiteList, type -> Component.translatable(type.getDescriptionId()).getString())
                 .toString();
     }
 

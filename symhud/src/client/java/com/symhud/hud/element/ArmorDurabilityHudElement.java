@@ -27,7 +27,7 @@ public final class ArmorDurabilityHudElement extends AbstractHudElement {
     private static final int HEIGHT = 27;
 
     public ArmorDurabilityHudElement() {
-        super("armor_durability", "装备耐久", "显示盔甲与主副手物品的图标和剩余耐久",
+        super("armor-durability", "装备耐久", "显示盔甲与主副手物品的图标和剩余耐久",
                 HudAnchor.MIDDLE_LEFT, 0, -38);
     }
 

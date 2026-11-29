@@ -24,7 +24,7 @@ public class OneClickFlatItemsFunction extends SymAbstractFunction {
     private final KeyMapping key;
 
     private OneClickFlatItemsFunction() {
-        super("one_click_flat_items", "一键平铺物品",
+        super("one-click-flat-items", "一键平铺物品",
                 Tooltip.create()
                         .line("鼠标悬浮在要平铺的物品上，按下 Ctrl + A 进行平铺")
                         .line("在容器界面则铺满容器")

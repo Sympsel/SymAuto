@@ -1,6 +1,7 @@
 package com.symauto.function.auto;
 
-import com.symbase.config.option.BooleanOption;
+import com.symbase.annotation.BooleanConfigurationItem;
+
 import com.symbase.function.base.SymAbstractFunction;
 import com.symauto.core.Constants;
 import com.symauto.function.util.DestroyUtils;
@@ -39,13 +40,13 @@ public class AutoSwiftToolsFunction extends SymAbstractFunction {
     private float floatFactor = 0.1f;
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "high-value-tools-protect", label = "工具保护",
+            description = "耐久低于10%的工具不参与自动切换", defaultValue = true)
     private boolean toolsProtect;
 
     private AutoSwiftToolsFunction() {
-        super("auto_swift_tools", "自动切换破坏工具");
-        addOption(new BooleanOption("enable_high_value_tools_protect", "工具保护",
-                "耐久低于10%的工具不参与自动切换",
-                this::isToolsProtect, this::setToolsProtect, true));
+        super("auto-swift-tools", "自动切换破坏工具");
+
         setIntervalMs(50);
         setFloatFactor(0.1f);
     }
@@ -53,10 +54,9 @@ public class AutoSwiftToolsFunction extends SymAbstractFunction {
     @Override
     protected String tooltip() {
         return Tooltip.create()
-                .line( "自动切换破坏工具")
+                .line("自动切换破坏工具")
                 .line(ChatFormatting.BLUE, "优先级：")
                 .line(1, "快捷栏 > 精准采集 > 挖掘等级")
-                .keyValueLine("工具保护", toolsProtect ? "是" : "否")
                 .toString();
     }
 

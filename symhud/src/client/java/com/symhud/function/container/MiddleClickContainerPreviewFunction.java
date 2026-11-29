@@ -11,7 +11,7 @@ public class MiddleClickContainerPreviewFunction extends SymAbstractFunction {
     public static final MiddleClickContainerPreviewFunction INSTANCE = new MiddleClickContainerPreviewFunction();
 
     private MiddleClickContainerPreviewFunction() {
-        super("middle_click_container_preview", "中键容器预览");
+        super("middle-click-container-preview", "中键容器预览");
         setEnable(true);
     }
 

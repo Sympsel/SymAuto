@@ -1,6 +1,7 @@
 package com.symauto.function.oneclick;
 
-import com.symbase.config.option.BooleanOption;
+import com.symbase.annotation.BooleanConfigurationItem;
+
 import com.symbase.function.base.SymAbstractFunction;
 import com.symauto.core.Constants;
 import com.symbase.function.util.ContainerActions;
@@ -23,21 +24,22 @@ public class OneClickDiscardSameItemsFunction extends SymAbstractFunction {
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(
+            key = "compare-with-data-component", label = "比较物品数据组件",
+            description = "比较物品是否包含数据组件；关闭时，潜影盒内只有一种物品且两盒种类相同时视作同一物品",
+            defaultValue = true
+    )
     private boolean compareWithDataComponent;
 
     private OneClickDiscardSameItemsFunction() {
-        super("one_click_discard_same_items", "一键丢出相同物品");
-        addOption(new BooleanOption("compareWithDataComponent", "比较物品数据组件",
-                "比较物品是否包含数据组件；关闭时，潜影盒内只有一种物品且两盒种类相同时视作同一物品",
-                this::isCompareWithDataComponent, this::setCompareWithDataComponent, false));
+        super("one-click-discard-same-items", "一键丢出相同物品");
+
     }
 
     @Override
     protected String tooltip() {
         return Tooltip.create().line("一键丢弃容器和背包的相同物品，不丢副手（只需要一件的物品可以放副手当黑名单）")
                 .line(ChatFormatting.AQUA, "触发方式：选中其中一组拖拽式丢弃")
-                .keyValueLine(ChatFormatting.YELLOW, "比较物品数据组件",
-                        ChatFormatting.GRAY, compareWithDataComponent ? "是" : "否")
                 .toString();
     }
 

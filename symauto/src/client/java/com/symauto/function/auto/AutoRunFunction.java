@@ -1,8 +1,8 @@
 package com.symauto.function.auto;
+import com.symbase.annotation.BooleanConfigurationItem;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.symauto.config.SymAutoKeys;
-import com.symbase.config.option.BooleanOption;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.Tooltip;
 import lombok.Getter;
@@ -17,12 +17,14 @@ public class AutoRunFunction extends SymAbstractFunction {
     public static final AutoRunFunction INSTANCE = new AutoRunFunction();
     @Getter
     @Setter
-    private boolean autoFixedScreen = true;
+    @BooleanConfigurationItem(key = "fixed-screen", label = "自动锁定视角",
+        description = "自动八向校正并锁定视角", defaultValue = true)
+    private boolean autoFixedScreen;
     private final KeyMapping toggleKey;
     @Getter
     private boolean isActive = false;
     private AutoRunFunction() {
-        super("auto_run", "自动跑路",Tooltip.create()
+        super("auto-run", "自动跑路",Tooltip.create()
                 .line( "按下 Ctrl + W激活，并自动八向校正视角，再次按下取消，建议搭配自动搭路实现挂机")
                 .toString());
         this.toggleKey = new KeyMapping(
@@ -31,16 +33,13 @@ public class AutoRunFunction extends SymAbstractFunction {
                 GLFW.GLFW_KEY_W,
                 SymAutoKeys.CATEGORY_MAIN);
         ClientTickEvents.START_CLIENT_TICK.register(this::correctViewBeforeMovement);
-        addOption(new BooleanOption("auto_fixed_screen", "自动锁定视角",
-                "自动八向校正并锁定视角",
-                this::isAutoFixedScreen, this::setAutoFixedScreen, false));
+
     }
 
     @Override
     public String tooltip() {
         return Tooltip.create()
                 .line("按下 Ctrl + W 激活，并自动八向校正视角，再次按下取消，建议搭配自动搭路实现挂机")
-                .keyValueLine(ChatFormatting.YELLOW, "自动锁定视角", ChatFormatting.GRAY, autoFixedScreen ? "是" : "否")
                 .toString();
     }
 

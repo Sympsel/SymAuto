@@ -1,19 +1,25 @@
 package com.symbase.config.option;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @Getter
-@AllArgsConstructor
 public abstract class ConfigOption {
     protected final String key;
-    @Getter
     protected final String label;
-    @Getter
     protected final String desc;
-    protected final String defaultValue;
+
+    protected ConfigOption(String key, String label, String desc) {
+        this.key = key;
+        this.label = label;
+        this.desc = desc;
+    }
 
     public abstract String displayValue();
+
+    /**
+     * UI/提示要显示默认值时用
+     */
+    public abstract String displayDefaultValue();
 
     public abstract void cycle(int direction);
 
@@ -21,9 +27,8 @@ public abstract class ConfigOption {
 
     public abstract void deserialize(String value);
 
-    public void reset() {
-        deserialize(defaultValue);
-    }
+    /**
+     * 由子类用强类型默认值实现
+     */
+    public abstract void reset();
 }
-
-

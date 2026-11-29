@@ -1,6 +1,7 @@
 package com.symauto.function.auto;
 
-import com.symbase.config.option.IntOption;
+import com.symbase.annotation.IntConfigurationItem;
+
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.Tooltip;
 import com.symauto.mixin.accessor.FishingHookAccessor;
@@ -24,7 +25,7 @@ public class AutoFishingFunction extends SymAbstractFunction {
     private static final int CAST_RETRY_TICKS = 40;
     private static final int MAX_CAST_RETRIES = 5;
 
-    private enum State { IDLE, CAST, WAITING, REELING, RECASTING }
+    private enum State {IDLE, CAST, WAITING, REELING, RECASTING}
 
     private State state = State.IDLE;
     private int waitTicks = 0;
@@ -35,17 +36,26 @@ public class AutoFishingFunction extends SymAbstractFunction {
     private static final int SETTLE_CHECK_TICKS = 40;
     @Setter
     @Getter
-    private int checkAfterCastSeconds = SETTLE_CHECK_TICKS / 20;
+    @IntConfigurationItem(key = "check-after-cast-seconds", label = "抛竿几秒后检查鱼钩状态",
+            description = "抛竿后等待几秒再检查鱼钩是否在水中", min = 2, max = 10,
+            defaultValue = SETTLE_CHECK_TICKS / 20)
+    private int checkAfterCastSeconds;
     // 不再水中十秒后重抛
     private static final int NOT_IN_WATER_RECAST_TICKS = 200;
     @Getter
     @Setter
-    private int notInWaterRecastSeconds = NOT_IN_WATER_RECAST_TICKS / 20;
+    @IntConfigurationItem(key = "not-in-water-recast-seconds", label = "不再水中几秒后重抛",
+            description = "不在水中超过该秒数后重新抛竿", min = 3, max = 20,
+            defaultValue = NOT_IN_WATER_RECAST_TICKS / 20)
+    private int notInWaterRecastSeconds;
     private boolean notInWater = false;
     private static final int CAST_TIMEOUT_TICKS = 900;
     @Getter
     @Setter
-    private int castTimeoutSeconds = CAST_TIMEOUT_TICKS / 20;
+    @IntConfigurationItem(key = "cast-timeout-seconds", label = "抛竿后最长等待几秒重抛",
+            description = "抛竿后最长等待该秒数，超时重新抛竿", min = 20, max = 90, step = 5,
+            defaultValue = CAST_TIMEOUT_TICKS / 20)
+    private int castTimeoutSeconds;
 
     private AutoFishingFunction() {
         Tooltip tooltip = Tooltip.create()
@@ -54,19 +64,7 @@ public class AutoFishingFunction extends SymAbstractFunction {
                 .line("2秒后检测是否在水中和开放水域")
                 .line("如果不在水中10秒后重新抛竿")
                 .line("兜底45秒没有鱼会超时重新抛竿");
-        super("auto_fishing", "自动钓鱼", tooltip.toString());
-        addOption(new IntOption("check_after_cast_seconds", "抛竿几秒后检查鱼钩状态",
-                "抛竿后等待几秒再检查鱼钩是否在水中",
-                this::getCheckAfterCastSeconds, this::setCheckAfterCastSeconds,
-                2, 10, 1));
-        addOption(new IntOption("not_in_water_recast_seconds", "不再水中几秒后重抛",
-                "不在水中超过该秒数后重新抛竿",
-                this::getNotInWaterRecastSeconds, this::setNotInWaterRecastSeconds,
-                3, 20, 1));
-        addOption(new IntOption("cast_timeout_seconds", "抛竿后最长等待几秒重抛",
-                "抛竿后最长等待该秒数，超时重新抛竿",
-                this::getCastTimeoutSeconds, this::setCastTimeoutSeconds,
-                20, 90, 5));
+        super("auto-fishing", "自动钓鱼", tooltip.toString());
     }
 
     @Override
@@ -167,10 +165,10 @@ public class AutoFishingFunction extends SymAbstractFunction {
     /**
      * 手动判定开阔水域
      * 规则：以浮漂为中心 5×5 区域内
-     *  - 水面层只能是水或空气/睡莲；
-     *  - 水面下方一格必须是水（保证水深，排除一格水坑）；
-     *  - 水面上方两格必须是空气/睡莲（保证天空暴露，排除室内/加盖）；
-     *  - 至少存在一层水
+     * - 水面层只能是水或空气/睡莲；
+     * - 水面下方一格必须是水（保证水深，排除一格水坑）；
+     * - 水面上方两格必须是空气/睡莲（保证天空暴露，排除室内/加盖）；
+     * - 至少存在一层水
      */
     private boolean isManuallyInOpenWater(Level level, FishingHook hook) {
         BlockPos center = hook.blockPosition();

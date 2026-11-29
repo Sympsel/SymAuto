@@ -88,6 +88,17 @@ public class Tooltip {
     }
 
     /**
+     * 展示黑白/名单（标签与条目名由 {@link SymList} 自己决定）
+     */
+    public Tooltip display(SymList<?> list) {
+        return displayAny(list);
+    }
+
+    private <T> Tooltip displayAny(SymList<T> list) {
+        return display(list, list::displayEntry);
+    }
+
+    /**
      * 展示黑白/名单
      *
      * @param toLabel 单个条目的展示文本转换
@@ -95,11 +106,7 @@ public class Tooltip {
     public <T> Tooltip display(SymList<T> list, Function<T, String> toLabel) {
         Tooltip tooltip = Tooltip.create();
         tooltip.newline();
-        if (Objects.equals(list.getType(), SymList.Type.BLACKLIST)) {
-            tooltip.line(ChatFormatting.DARK_BLUE, "黑名单");
-        } else {
-            tooltip.line(ChatFormatting.DARK_GREEN, "白名单");
-        }
+        tooltip.line(ChatFormatting.DARK_BLUE, list.displayLabel());
         if (list.isEmpty()) {
             tooltip.line(ChatFormatting.GRAY, " 无");
         } else {

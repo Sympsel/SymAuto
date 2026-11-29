@@ -1,7 +1,7 @@
 package com.symauto.function.auto;
+import com.symbase.annotation.IntConfigurationItem;
 
 import com.symauto.storage.DeathInfoStore;
-import com.symbase.config.option.IntOption;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.Tooltip;
 import lombok.Getter;
@@ -23,6 +23,9 @@ public class AutoRecordDeathInfoFunction extends SymAbstractFunction {
     private static final int MAX_SIZE_DEFAULT = 100;
     @Getter
     @Setter
+    @IntConfigurationItem(key = "max-size", label = "最多保存死亡记录的条目数",
+        description = "最多保存的死亡记录条数", min = 0, max = 200, step = 10,
+        defaultValue = MAX_SIZE_DEFAULT)
     private int maxSize = MAX_SIZE_DEFAULT;
     private boolean wasDead = false;
     // 当前等待补全死因的记录
@@ -37,10 +40,8 @@ public class AutoRecordDeathInfoFunction extends SymAbstractFunction {
                 .line("最多保留最近" + MAX_SIZE_DEFAULT + "条，超出自动淘汰最旧记录")
                 .line(ChatFormatting.YELLOW, "若服务器不返回死亡原因，则无法记录死亡原因")
                 .toString();
-        super("auto_record_death_info", "自动记录死亡信息", tooltip);
-        addOption(new IntOption("death_info_record_max_size", "最多保存死亡记录的条目数",
-                "最多保存的死亡记录条数",
-                this::getMaxSize, this::setMaxSize, 0, 200, 10));
+        super("auto-record-death-info", "自动记录死亡信息", tooltip);
+
     }
 
     @Override

@@ -22,7 +22,7 @@ public class AutoDiscardMoreThingFunction extends SymAbstractFunction {
     public static final AutoDiscardMoreThingFunction INSTANCE = new AutoDiscardMoreThingFunction();
 
     private AutoDiscardMoreThingFunction() {
-        super("auto_discard_more_thing", "自动丢弃过多物品");
+        super("auto-discard-more-thing", "自动丢弃过多物品");
     }
 
     @Override

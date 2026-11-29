@@ -19,7 +19,7 @@ public class KeepInvPresetStore extends AbstractJsonStore {
     private static final List<KeepInvPresetData> PRESETS = new ArrayList<>();
 
     private KeepInvPresetStore() {
-        super("preset", "keep_inv.json");
+        super("preset", "keep-inv.json");
     }
 
     @AllArgsConstructor

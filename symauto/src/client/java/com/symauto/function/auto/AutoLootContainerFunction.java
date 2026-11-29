@@ -14,7 +14,7 @@ public class AutoLootContainerFunction extends SymAbstractFunction {
 
     private AutoLootContainerFunction() {
         Tooltip tooltip = Tooltip.create().line("打开容器会将容器内物品尽可能填满背包");
-        super("auto_loot_container", "自动拿取容器物品", tooltip.toString());
+        super("auto-loot-container", "自动拿取容器物品", tooltip.toString());
     }
 
     @Override

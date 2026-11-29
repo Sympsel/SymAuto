@@ -11,7 +11,7 @@ public class ShiftHoverContainerPreviewFunction extends SymAbstractFunction {
     public static final ShiftHoverContainerPreviewFunction INSTANCE = new ShiftHoverContainerPreviewFunction();
 
     private ShiftHoverContainerPreviewFunction() {
-        super("shift_hover_container_preview", "容器预览");
+        super("shift-hover-container-preview", "容器预览");
         setEnable(true);
     }
 

@@ -1,6 +1,6 @@
 package com.symauto.function.auto;
 
-import com.symbase.config.option.BooleanOption;
+import com.symbase.annotation.BooleanConfigurationItem;
 import com.symbase.model.common.SymList;
 import com.symauto.core.AutoFunctions;
 import com.symbase.function.base.SymAbstractFunction;
@@ -19,18 +19,23 @@ public class AutoAttackFunction extends SymAbstractFunction {
     public static final AutoAttackFunction INSTANCE = new AutoAttackFunction();
 
     @Getter
-    private final SymList<EntityType<?>> blackList = new SymList<>("auto_attack_safety_blacklist", SymList.Type.BLACKLIST);
+    private final SymList<EntityType<?>> blackList = addList(new SymList<EntityType<?>>("auto-attack-safety-blacklist", SymList.Type.BLACKLIST));
 
     /**
      * true=安全模式(防检测，有GUI不攻击)；false=危险模式(直发包，可后台挂机)
      */
     @Getter
     @Setter
-    private boolean safeMode = true;
+    @BooleanConfigurationItem(
+            key = "safe-mode", label = "安全模式（防检测）",
+            description = "安全模式：有界面时不攻击，推荐；危险模式：直发攻击包，可后台挂机，会被反作弊检测，建议单人用",
+            defaultValue = true
+    )
+    private boolean safeMode;
 
 
     private AutoAttackFunction() {
-        super("auto_attack", "自动攻击");
+        super("auto-attack", "自动攻击");
         blackList.withDefaultItems(
                 // 玩家
                 EntityTypes.PLAYER,
@@ -41,9 +46,6 @@ public class AutoAttackFunction extends SymAbstractFunction {
                 // 村民
                 EntityTypes.VILLAGER
         );
-        addOption(new BooleanOption("auto_attack_safe_mode", "安全模式（防检测）",
-                "安全模式：有界面时不攻击，推荐；危险模式：直发攻击包，可后台挂机，会被反作弊检测，建议单人用",
-                this::isSafeMode, this::setSafeMode, true));
     }
 
     @Override
@@ -79,13 +81,7 @@ public class AutoAttackFunction extends SymAbstractFunction {
     public String tooltip() {
         Tooltip tooltip = Tooltip.create();
         tooltip.line("自适应攻速的攻击");
-        if (safeMode) {
-            tooltip.keyValueLine(ChatFormatting.WHITE, "当前模式", ChatFormatting.GREEN, "安全");
-        } else {
-            tooltip.keyValueLine(ChatFormatting.WHITE, "当前模式", ChatFormatting.RED, "危险");
-        }
         tooltip.line(ChatFormatting.YELLOW, "死亡时自动关闭");
-        tooltip.display(blackList, entityTypes -> Component.translatable(entityTypes.getDescriptionId()).getString());
         return tooltip.toString();
     }
 

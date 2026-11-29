@@ -1,5 +1,6 @@
 package com.symbase.registry;
 
+import com.symbase.config.option.AnnotatedOptions;
 import com.symbase.function.base.SymAbstractFunction;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
@@ -25,6 +26,8 @@ public final class FunctionRegistry {
             }
         }
         FUNCTIONS.add(function);
+        // 应用配置项注解
+        AnnotatedOptions.apply(function);
 
         KeyMapping keyMapping = function.getKeyMapping();
         if (keyMapping != null) {

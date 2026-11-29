@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 @Deprecated
 public class AutoHoldRightButtonFunction extends SymAbstractFunction {
     private AutoHoldRightButtonFunction() {
-        super("auto_hold_right_button", "模拟持续按住右键",
+        super("auto-hold-right-button", "模拟持续按住右键",
                 Tooltip.create()
                         .line("模拟持续按住右键")
                         .toString()

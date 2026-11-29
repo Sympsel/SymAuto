@@ -20,7 +20,7 @@ import net.minecraft.world.phys.HitResult;
  */
 public class HitResultIdHudElement extends AbstractTextHudElement {
     public HitResultIdHudElement() {
-        super("hit_result_id", "目标 ID", "准心命中的方块或实体 ID",
+        super("hit-result-id", "目标 ID", "准心命中的方块或实体 ID",
                 HudAnchor.TOP_LEFT, 0, 51, 0xFFFFFFFF, 0x00000000);
     }
 

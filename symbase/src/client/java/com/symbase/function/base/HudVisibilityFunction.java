@@ -18,7 +18,7 @@ public final class HudVisibilityFunction extends SymAbstractFunction {
     public static final HudVisibilityFunction INSTANCE = new HudVisibilityFunction();
 
     private HudVisibilityFunction() {
-        super("hud_visibility", "HUD 显示");
+        super("hud-visibility", "HUD 显示");
     }
 
     @Override

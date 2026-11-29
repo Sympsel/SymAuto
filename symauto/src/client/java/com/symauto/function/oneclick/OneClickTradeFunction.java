@@ -30,7 +30,7 @@ public class OneClickTradeFunction extends SymAbstractFunction {
     private int waitTicks = 0;
 
     private OneClickTradeFunction() {
-        super("one_click_trade", "一键交易", Tooltip.create()
+        super("one-click-trade", "一键交易", Tooltip.create()
                 .line("选中需要交易的栏目，空格补货并交易此项直到缺货或背包满，支持长按")
                 .toString());
     }

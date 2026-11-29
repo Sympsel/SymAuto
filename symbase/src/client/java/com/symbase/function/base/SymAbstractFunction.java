@@ -2,6 +2,7 @@ package com.symbase.function.base;
 
 import com.symbase.config.option.ConfigOption;
 import com.symbase.core.SymFunctionTags;
+import com.symbase.model.common.SymList;
 import com.symbase.model.common.TagList;
 import com.symbase.registry.FunctionRegistry;
 import com.symbase.function.util.Tooltip;
@@ -36,6 +37,10 @@ public abstract class SymAbstractFunction {
     // 可配置项
     @Getter
     private final List<ConfigOption> configOptions = new ArrayList<>();
+
+    // 黑白名单（用于 tooltip 自动展示）
+    @Getter
+    private final List<SymList<?>> lists = new ArrayList<>();
 
     public enum ScreenContext {
         NO_SCREEN, //无界面
@@ -178,6 +183,23 @@ public abstract class SymAbstractFunction {
         return this;
     }
 
+    /**
+     * 注册一个配置项，供注解扫描（AnnotatedOptions）等外部代码调用
+     */
+    public SymAbstractFunction registerOption(ConfigOption option) {
+        return addOption(option);
+    }
+
+    /**
+     * 注册一个黑白名单，注册后 tooltip 会自动展示它
+     */
+    protected <T> SymList<T> addList(SymList<T> list) {
+        if (list != null) {
+            lists.add(list);
+        }
+        return list;
+    }
+
     /** 切换某分类的归属 */
     public void toggleTag(int tag) {
         tags.toggle(tag);
@@ -222,6 +244,14 @@ public abstract class SymAbstractFunction {
         String desc = tooltip();
         if (desc != null && !desc.isBlank()) {
             tooltip.line(desc);
+        }
+        // 配置项自动装配：label: 当前值
+        for (ConfigOption option : configOptions) {
+            tooltip.keyValueLine(option.getLabel(), option.displayValue());
+        }
+        // 黑白名单自动装配
+        for (SymList<?> list : lists) {
+            tooltip.display(list);
         }
         return tooltip.toString();
     }

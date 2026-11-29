@@ -1,7 +1,6 @@
 package com.symhud.function.highlight;
+import com.symbase.annotation.BooleanConfigurationItem;
 
-import com.symbase.config.option.BooleanOption;
-import com.symbase.config.option.IntOption;
 import com.symbase.function.util.Tooltip;
 import com.symbase.model.common.SymList;
 import com.symbase.function.util.ItemUtils;
@@ -43,19 +42,25 @@ import java.util.UUID;
 public class HighLightSpecificVillagersFunction extends HighLightFunction {
     public static final HighLightSpecificVillagersFunction INSTANCE = new HighLightSpecificVillagersFunction();
     private static final int SCAN_RADIUS = 30;
-    private static final String GLOW_SOURCE = "high_light_specific_villagers";
+    private static final String GLOW_SOURCE = "high-light-specific-villagers";
 
     // 是否仅高亮拥有更高相关附魔村民
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "only-need-better-enchantment", label = "仅高亮拥有更高相关附魔村民",
+        description = "只高亮相关附魔等级高于主手物品的村民", defaultValue = true)
     private boolean onlyNeedBetterEnchantment;
     // 是否在非创造模式下排除带有冲突附魔的村民
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "intercepting-conflicting-enchantment", label = "非创造模式下排除带有冲突附魔的村民",
+        description = "非创造模式下排除带有冲突附魔的村民", defaultValue = true)
     private boolean interceptingConflictingEnchantment = true;
     // 是否对任何可交易物品生效
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "apply-to-any-items", label = "是否对任何可交易物品生效（仅单人模式生效）",
+        description = "单人模式下对任何可交易物品生效", defaultValue = false)
     private boolean applyToAnyItemsCouldTrade = false;
 
     // 原版附魔互斥集
@@ -68,28 +73,20 @@ public class HighLightSpecificVillagersFunction extends HighLightFunction {
     private final SymList<ResourceKey<Enchantment>> blackList;
 
     private HighLightSpecificVillagersFunction() {
-        String id = "high_light_specific_villagers";
-        super("high_light_specific_villagers",
+        String id = "high-light-specific-villagers";
+        super("high-light-specific-villagers",
                 "高亮矩形范围内特定村民",
                 SCAN_RADIUS);
-        blackList = new SymList<>(id, SymList.Type.BLACKLIST);
+        blackList = addList(new SymList<ResourceKey<Enchantment>>(id, SymList.Type.BLACKLIST)).withNamer(HighLightSpecificVillagersFunction::enchantmentName);
         // 绑定诅咒、消失诅咒
         blackList.withDefaultItems(
                 Enchantments.BINDING_CURSE,
                 Enchantments.VANISHING_CURSE
         );
-        addOption(new IntOption("scan_radius", "扫描半径",
-                "扫描村民的半径",
-                this::getScanRadius, this::setScanRadius, 1, 100, 1));
-        addOption(new BooleanOption("only_need_better_enchantment", "仅高亮拥有更高相关附魔村民",
-                "只高亮相关附魔等级高于主手物品的村民",
-                this::isOnlyNeedBetterEnchantment, this::setOnlyNeedBetterEnchantment, true));
-        addOption(new BooleanOption("intercepting_conflicting_enchantment", "非创造模式下排除带有冲突附魔的村民",
-                "非创造模式下排除带有冲突附魔的村民",
-                this::isInterceptingConflictingEnchantment, this::setInterceptingConflictingEnchantment, true));
-        addOption(new BooleanOption("apply_to_any_items", "是否对任何可交易物品生效（仅单人模式生效）",
-                "单人模式下对任何可交易物品生效",
-                this::isApplyToAnyItemsCouldTrade, this::setApplyToAnyItemsCouldTrade, false));
+
+
+
+
     }
 
     @Override
@@ -97,11 +94,6 @@ public class HighLightSpecificVillagersFunction extends HighLightFunction {
         return Tooltip.create()
                 .line("主手持可附魔物品时，高亮范围内卖相关附魔书的村民")
                 .line(ChatFormatting.YELLOW, "多人模式下仅高亮\"曾交易过\"、\"且出售与主手物品相关附魔书\"的村民")
-                .keyValueLine(ChatFormatting.YELLOW, "扫描半径", ChatFormatting.GRAY, String.valueOf(getScanRadius()))
-                .keyValueLine(ChatFormatting.YELLOW, "仅高亮拥有更高等级相关附魔村民", ChatFormatting.GRAY, onlyNeedBetterEnchantment ? "是" : "否")
-                .keyValueLine(ChatFormatting.YELLOW, "非创造模式下排除带有冲突附魔的村民", ChatFormatting.GRAY, interceptingConflictingEnchantment ? "是" : "否")
-                .keyValueLine(ChatFormatting.YELLOW, "单人模式增强，是否对任何可交易物品生效", ChatFormatting.GRAY, applyToAnyItemsCouldTrade ? "是" : "否")
-                .display(blackList, HighLightSpecificVillagersFunction::enchantmentName)
                 .toString();
     }
 

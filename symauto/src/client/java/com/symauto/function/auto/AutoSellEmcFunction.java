@@ -57,7 +57,7 @@ public class AutoSellEmcFunction extends SymAbstractFunction {
     private int menuTimer = 0;
 
     private AutoSellEmcFunction() {
-        super("auto_sell_emc", "自动 EMC 出售",
+        super("auto-sell-emc", "自动 EMC 出售",
                 Tooltip.create().line("小水果服务器专用，Shift + F 打开商店后，自动进入 EMC 出售并每 10 秒出售一次").toString());
     }
 

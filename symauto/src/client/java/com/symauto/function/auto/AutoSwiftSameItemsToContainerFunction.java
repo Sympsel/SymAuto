@@ -1,6 +1,6 @@
 package com.symauto.function.auto;
 
-import com.symbase.config.option.BooleanOption;
+import com.symbase.annotation.BooleanConfigurationItem;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.ItemUtils;
 import com.symbase.function.util.Tooltip;
@@ -20,23 +20,21 @@ public class AutoSwiftSameItemsToContainerFunction extends SymAbstractFunction {
     private static final int PLAYER_SLOT_COUNT = 36;
     private boolean executed = false;
 
-    @Getter
-    @Setter
+    @Getter @Setter
+    @BooleanConfigurationItem(
+            key = "compare-with-data-component",
+            label = "比较物品数据组件",
+            description = "比较物品是否包含数据组件；关闭时，潜影盒内只有一种物品且两盒种类相同时视作同一物品", defaultValue = false)
     private boolean compareWithDataComponent;
 
     private AutoSwiftSameItemsToContainerFunction() {
-        super("auto_swift_same_items_to_container", "自动转移相同物品到容器");
-        addOption(new BooleanOption("compareWithDataComponent", "比较物品数据组件",
-                "比较物品是否包含数据组件；关闭时，潜影盒内只有一种物品且两盒种类相同时视作同一物品",
-                this::isCompareWithDataComponent, this::setCompareWithDataComponent, false));
+        super("auto-swift-same-items-to-container", "自动转移相同物品到容器");
     }
 
     @Override
     protected String tooltip() {
         return Tooltip.create()
                 .line("打开容器会将背包内的而且存在于容器的物品尽可能填满容器")
-                .keyValueLine(ChatFormatting.YELLOW, "比较物品数据组件",
-                        ChatFormatting.GRAY, compareWithDataComponent ? "是" : "否")
                 .toString();
     }
 

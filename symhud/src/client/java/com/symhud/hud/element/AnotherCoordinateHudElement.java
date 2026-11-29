@@ -11,7 +11,7 @@ import java.util.Locale;
 
 public class AnotherCoordinateHudElement  extends AbstractTextHudElement  {
     public AnotherCoordinateHudElement() {
-        super("another_coordinates", "另一维度坐标", "当玩家在主世界时显示下界坐标，反之显示主世界坐标",
+        super("another-coordinates", "另一维度坐标", "当玩家在主世界时显示下界坐标，反之显示主世界坐标",
                 HudAnchor.TOP_LEFT, 0, 29, 0xFFD8D2FF, 0x00000000);
     }
 

@@ -1,7 +1,6 @@
 package com.symhud.function.highlight;
+import com.symbase.annotation.BooleanConfigurationItem;
 
-import com.symbase.config.option.BooleanOption;
-import com.symbase.config.option.IntOption;
 import com.symbase.function.util.Tooltip;
 import com.symbase.model.common.SymList;
 import com.symhud.function.highlight.base.HighLightFunction;
@@ -24,6 +23,8 @@ public class HighLightItemDropFunction extends HighLightFunction {
     public static final HighLightItemDropFunction INSTANCE = new HighLightItemDropFunction();
     @Getter
     @Setter
+    @BooleanConfigurationItem(key = "only-whitelist", label = "仅高亮白名单物品",
+        description = "只高亮白名单内的物品", defaultValue = false)
     private boolean onlyWhitelist;
     @Getter
     private final SymList<Item> whiteList;
@@ -31,25 +32,17 @@ public class HighLightItemDropFunction extends HighLightFunction {
     private final SymList<Item> blackList;
 
     private HighLightItemDropFunction() {
-        super("high_light_item_drop", "高亮周围掉落物", SCAN_RADIUS);
-        whiteList = new SymList<>(getId(), SymList.Type.WHITELIST);
-        blackList = new SymList<>(getId(), SymList.Type.BLACKLIST);
-        addOption(new IntOption("scan_radius", "扫描半径",
-                "扫描掉落物的半径",
-                this::getScanRadius, this::setScanRadius, 1, 100, 1));
-        addOption(new BooleanOption("only_whitelist", "仅高亮白名单物品",
-                "只高亮白名单内的物品",
-                this::isOnlyWhitelist, this::setOnlyWhitelist, false));
+        super("high-light-item-drop", "高亮周围掉落物", SCAN_RADIUS);
+        whiteList = addList(new SymList<Item>(getId(), SymList.Type.WHITELIST));
+        blackList = addList(new SymList<Item>(getId(), SymList.Type.BLACKLIST));
+
+
     }
 
     @Override
     protected String tooltip() {
         return Tooltip.create()
                 .line("高亮扫描矩形范围内的物品掉落物")
-                .keyValueLine(ChatFormatting.YELLOW, "扫描半径", ChatFormatting.GRAY, String.valueOf(getScanRadius()))
-                .keyValueLine(ChatFormatting.YELLOW, "仅高亮白名单物品", ChatFormatting.GRAY, onlyWhitelist ? "是" : "否")
-                .display(whiteList, item -> Component.translatable(BuiltInRegistries.ITEM.getKey(item).toString()).getString())
-                .display(blackList, item -> Component.translatable(BuiltInRegistries.ITEM.getKey(item).toString()).getString())
                 .toString();
     }
 

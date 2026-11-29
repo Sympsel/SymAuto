@@ -1,10 +1,11 @@
 package com.symauto.function.place;
 
+import com.symbase.annotation.IntConfigurationItem;
+import com.symbase.annotation.BooleanConfigurationItem;
+
 import com.symauto.core.AutoFunctions;
 import com.symauto.function.util.DestroyUtils;
 import com.symauto.function.util.PlaceUtils;
-import com.symbase.config.option.BooleanOption;
-import com.symbase.config.option.IntOption;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.model.common.SymList;
 import com.symauto.function.auto.AutoEatFunction;
@@ -34,42 +35,62 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
 
     @Getter
     @Setter
-    private boolean enableFakeSneakPlace;
+    @BooleanConfigurationItem(key = "fake-sneak-place", label = "伪潜行放置",
+            description = "放置时临时潜行，避免打开容器界面", defaultValue = true)
+    private boolean fakeSneakPlace;
 
     @Getter
     @Setter
-    private boolean enableFakeSneak;
+    @BooleanConfigurationItem(
+            key = "fake-sneak", label = "伪潜行",
+            description = "始终保持潜行状态", defaultValue = false)
+    private boolean fakeSneak;
 
     @Getter
     private final SymList<Block> breakList;
 
     @Getter
     @Setter
-    private boolean enableBreakWhitelist = true;
+    @BooleanConfigurationItem(key = "break-whitelist", label = "破坏障碍白名单",
+            description = "关闭后不破坏任何阻挡放置的方块", defaultValue = true)
+    private boolean breakWhitelist = true;
 
     @Getter
     @Setter
+    @BooleanConfigurationItem(
+            key = "frost-walker-mode", label = "冰霜行者模式",
+            description = "在脚下平面按半径向四周扩散放置", defaultValue = false)
     private boolean frostWalkerMode;
 
-    /** 冰霜行者模式的扩散半径 */
+    /**
+     * 冰霜行者模式的扩散半径
+     */
     @Getter
     @Setter
+    @IntConfigurationItem(key = "frost-walker-radius", label = "冰霜行者扩散半径",
+            description = "扩散半径，正方形区域", min = 1, max = 6, defaultValue = 2)
     private int frostWalkerRadius = 2;
 
-    /** 冰霜行者模式每 tick 最多放置的方块数 */
+    /**
+     * 冰霜行者模式每 tick 最多放置的方块数
+     */
     @Getter
     @Setter
+    @IntConfigurationItem(key = "frost-walker-max-per-tick", label = "冰霜行者每tick最大放置数",
+            description = "每 tick 最多放置的方块数", min = 1, max = 64, defaultValue = 16)
     private int frostWalkerMaxPerTick = 16;
 
     private int tickCounter = 0;
     private final int placeInterval = 1;
 
-    /** 冰霜行者模式下锁定的搭路平面 */
+    /**
+     * 冰霜行者模式下锁定的搭路平面
+     */
     private int frostWalkerY = Integer.MIN_VALUE;
 
     private SpeedBridgeFunction() {
-        super("speed_bridge", "快捷搭路");
-        breakList = new SymList<>(getId(), SymList.Type.WHITELIST);
+        super("speed-bridge", "快捷搭路");
+        breakList = addList(new SymList<Block>(getId(), SymList.Type.WHITELIST)).withLabel("破坏障碍白名单");
         breakList.withDefaultItems(
                 Blocks.DANDELION,
                 Blocks.POPPY,
@@ -108,36 +129,14 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
                 Blocks.CAVE_VINES,
                 Blocks.CAVE_VINES_PLANT
         );
-        addOption(new BooleanOption("fake_sneak_place", "伪潜行放置",
-                "放置时临时潜行，避免打开容器界面",
-                this::isEnableFakeSneakPlace, this::setEnableFakeSneakPlace, true));
-        addOption(new BooleanOption("fake_sneak", "伪潜行",
-                "始终保持潜行状态",
-                this::isEnableFakeSneak, this::setEnableFakeSneak, false));
-        addOption(new BooleanOption("enable_break_whitelist", "破坏障碍白名单",
-                "关闭后不破坏任何阻挡放置的方块",
-                this::isEnableBreakWhitelist, this::setEnableBreakWhitelist, true));
-        addOption(new BooleanOption("frost_walker_mode", "冰霜行者模式",
-                "在脚下平面按半径向四周扩散放置",
-                this::isFrostWalkerMode, this::setFrostWalkerMode, false));
-        addOption(new IntOption("frost_walker_radius", "冰霜行者扩散半径",
-                "扩散半径，正方形区域",
-                this::getFrostWalkerRadius, this::setFrostWalkerRadius, 1, 6, 1));
-        addOption(new IntOption("frost_walker_max_per_tick", "冰霜行者每tick最大放置数",
-                "每 tick 最多放置的方块数",
-                this::getFrostWalkerMaxPerTick, this::setFrostWalkerMaxPerTick, 1, 64, 1));
+
+
     }
 
     @Override
     protected String tooltip() {
         return Tooltip.create()
                 .line("移动时在脚下补方块，支持完整方块、上半砖和下半砖")
-                .keyValueLine("伪潜行放置", enableFakeSneakPlace ? "是" : "否")
-                .keyValueLine("伪潜行", enableFakeSneak ? "是" : "否")
-                .keyValueLine("破坏障碍白名单", enableBreakWhitelist ? "启用（" + breakList.size() + "）" : "禁用")
-                .keyValueLine("冰霜行者模式", frostWalkerMode ? "是" : "否")
-                .keyValueLine("冰霜行者扩散半径", String.valueOf(frostWalkerRadius))
-                .display(breakList, block -> block.getName().getString())
                 .toString();
     }
 
@@ -272,13 +271,13 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
                         Half.TOP, state -> state.hasProperty(TrapDoorBlock.HALF)
                                 && state.getValue(TrapDoorBlock.HALF) == Half.TOP);
                 if (topHit != null) {
-                    PlaceUtils.place(client, topHit, isFakeSneakPlace(client));
+                    PlaceUtils.place(client, topHit, shouldFakeSneak(client));
                 }
                 return;
             }
             BlockHitResult hit = PlaceUtils.buildPlaceHit(client, target, reach, null);
             if (hit != null) {
-                PlaceUtils.place(client, hit, isFakeSneakPlace(client));
+                PlaceUtils.place(client, hit, shouldFakeSneak(client));
             }
             return;
         }
@@ -287,7 +286,7 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
         Half half = block instanceof SlabBlock ? PlaceUtils.desiredHalf(client) : null;
         BlockHitResult hit = PlaceUtils.buildPlaceHit(client, target, reach, half);
         if (hit != null) {
-            PlaceUtils.place(client, hit, isFakeSneakPlace(client));
+            PlaceUtils.place(client, hit, shouldFakeSneak(client));
         }
     }
 
@@ -300,9 +299,11 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
         return fraction < 0.02 || fraction > 0.98;
     }
 
-    /** 是否伪潜行放置 */
-    private boolean isFakeSneakPlace(Minecraft client) {
-        return (enableFakeSneakPlace || enableFakeSneak) && client.player != null;
+    /**
+     * 是否伪潜行放置
+     */
+    private boolean shouldFakeSneak(Minecraft client) {
+        return (fakeSneakPlace || fakeSneak) && client.player != null;
     }
 
     /**
@@ -336,7 +337,7 @@ public class SpeedBridgeFunction extends SymAbstractFunction {
     }
 
     private boolean isBreakTarget(Minecraft client, BlockPos pos, BlockState state) {
-        return enableBreakWhitelist
+        return breakWhitelist
                 && breakList.contains(state.getBlock())
                 && DestroyUtils.canBreakInstantly(client, pos);
     }

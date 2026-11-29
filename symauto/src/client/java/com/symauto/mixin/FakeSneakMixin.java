@@ -26,7 +26,7 @@ public abstract class FakeSneakMixin {
     private boolean symauto$fakeSneak(Player player) {
         if (player instanceof LocalPlayer
                 && SpeedBridgeFunction.INSTANCE.isEnable()
-                && SpeedBridgeFunction.INSTANCE.isEnableFakeSneak()) {
+                && SpeedBridgeFunction.INSTANCE.isFakeSneak()) {
             return true;
         }
         return this.isStayingOnGroundSurface();

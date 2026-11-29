@@ -15,7 +15,7 @@ public class DeathInfoStore extends AbstractJsonStore {
     private static final List<DeathRecord> RECORDS = new ArrayList<>();
 
     private DeathInfoStore() {
-        super("death_info", "death_records.json");
+        super("death-info", "death-records.json");
     }
 
 

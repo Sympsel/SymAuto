@@ -1,6 +1,6 @@
 package com.symauto.function.auto;
+import com.symbase.annotation.IntConfigurationItem;
 
-import com.symbase.config.option.IntOption;
 import com.symbase.model.common.SymList;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.BlockInteractionUtils;
@@ -39,6 +39,9 @@ public class AutoEatFunction extends SymAbstractFunction {
     private static final int HUNGER_THRESHOLD_DEFAULT = 16;
     @Getter
     @Setter
+    @IntConfigurationItem(key = "hunger-threshold", label = "饥饿值阈值",
+        description = "饥饿值低于该值时自动进食", min = 0, max = 20,
+        defaultValue = HUNGER_THRESHOLD_DEFAULT)
     private int hungerThreshold = HUNGER_THRESHOLD_DEFAULT;
     @Getter
     private boolean eating = false;
@@ -81,7 +84,6 @@ public class AutoEatFunction extends SymAbstractFunction {
     public String tooltip() {
         return Tooltip.create()
                 .line("饥饿值低于阈值（" + HUNGER_THRESHOLD_DEFAULT + "）时自动进食")
-                .display(blackList, item -> Component.translatable(item.getDescriptionId()).getString())
                 .toString();
     }
 
@@ -93,9 +95,9 @@ public class AutoEatFunction extends SymAbstractFunction {
     private int blockedTicks = 0;
 
     private AutoEatFunction() {
-        String id = "auto_eat";
-        blackList = new SymList<>(id, SymList.Type.BLACKLIST);
+        String id = "auto-eat";
         super(id, "自动吃食物");
+        blackList = addList(new SymList<Item>(id, SymList.Type.BLACKLIST));
         blackList.withDefaultItems(
                 Items.GOLDEN_APPLE,
                 Items.ENCHANTED_GOLDEN_APPLE,
@@ -106,10 +108,7 @@ public class AutoEatFunction extends SymAbstractFunction {
                 Items.POISONOUS_POTATO,
                 Items.CHICKEN
         );
-        addOption(new IntOption("hunger_threshold", "饥饿值阈值",
-                "饥饿值低于该值时自动进食",
-                this::getHungerThreshold, this::setHungerThreshold,
-                0, 20, 1));
+
     }
 
     @Override
@@ -235,10 +234,13 @@ public class AutoEatFunction extends SymAbstractFunction {
     }
 
     private boolean isEdible(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        if (!stack.has(DataComponents.FOOD)) return false;
-        if (blackList.contains(stack.getItem())) return false;
-        return true;
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (!stack.has(DataComponents.FOOD)) {
+            return false;
+        }
+        return !blackList.contains(stack.getItem());
     }
 
     private boolean isUsableOnRightClick(ItemStack stack) {

@@ -7,7 +7,7 @@ public class VisualKeyFunction extends SymAbstractFunction {
     public static final VisualKeyFunction INSTANCE = new VisualKeyFunction();
 
     private VisualKeyFunction() {
-        super("visual_key", "可视化按键");
+        super("visual-key", "可视化按键");
     }
 
     @Override
