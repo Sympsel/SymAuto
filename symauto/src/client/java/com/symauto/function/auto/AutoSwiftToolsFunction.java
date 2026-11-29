@@ -3,6 +3,8 @@ package com.symauto.function.auto;
 import com.symbase.config.option.BooleanOption;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symauto.core.Constants;
+import com.symauto.function.util.DestroyUtils;
+import com.symauto.function.util.PlaceUtils;
 import com.symbase.function.util.Tooltip;
 import com.symauto.function.place.ScanDestroyFunction;
 import lombok.Getter;
@@ -12,9 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -202,14 +202,9 @@ public class AutoSwiftToolsFunction extends SymAbstractFunction {
         // 防止客户端用旧工具开始或继续预测破坏
         abortDestroy(client);
 
-        inv.setSelectedSlot(slot);
-
-        var connection = client.getConnection();
-        if (connection != null) {
-            connection.send(new ServerboundSetCarriedItemPacket(slot));
+        if (PlaceUtils.selectHotbarSlot(client, slot)) {
+            syncTicks = Constants.SYNC_TICKS;
         }
-
-        syncTicks = Constants.SYNC_TICKS;
     }
 
     private void swapInventoryIntoSelectedHotbar(Minecraft client, int inventorySlot) {
@@ -219,23 +214,13 @@ public class AutoSwiftToolsFunction extends SymAbstractFunction {
 
         abortDestroy(client);
 
-        int selectedHotbarSlot = client.player.getInventory().getSelectedSlot();
-
-        client.gameMode.handleContainerInput(
-                client.player.inventoryMenu.containerId,
-                inventorySlot,
-                selectedHotbarSlot,
-                ContainerInput.SWAP,
-                client.player
-        );
-
-        syncTicks = Constants.SYNC_TICKS;
+        if (PlaceUtils.swapInventoryIntoSelectedHotbar(client, inventorySlot)) {
+            syncTicks = Constants.SYNC_TICKS;
+        }
     }
 
     private void abortDestroy(Minecraft client) {
-        if (client.gameMode != null) {
-            client.gameMode.stopDestroyBlock();
-        }
+        DestroyUtils.stopBreak(client);
     }
 
     private void resetTarget() {
@@ -362,19 +347,9 @@ public class AutoSwiftToolsFunction extends SymAbstractFunction {
             return;
         }
 
-        Inventory inv = client.player.getInventory();
         int targetSlot = prevSlot;
         prevSlot = -1;
 
-        if (inv.getSelectedSlot() == targetSlot) {
-            return;
-        }
-
-        inv.setSelectedSlot(targetSlot);
-
-        var connection = client.getConnection();
-        if (connection != null) {
-            connection.send(new ServerboundSetCarriedItemPacket(targetSlot));
-        }
+        PlaceUtils.selectHotbarSlot(client, targetSlot);
     }
 }

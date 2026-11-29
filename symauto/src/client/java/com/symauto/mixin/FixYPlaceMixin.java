@@ -2,7 +2,7 @@ package com.symauto.mixin;
 
 import com.symauto.core.AutoFunctions;
 import com.symauto.function.place.FixYPlaceOrDestroyFunction;
-import com.symauto.function.place.SpeedBridgeFunction;
+import com.symauto.function.util.DestroyUtils;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -47,7 +47,7 @@ public class FixYPlaceMixin {
     private void onStartDestroy(BlockPos pos, Direction direction,
                                 CallbackInfoReturnable<Boolean> cir) {
         // 自动化破坏不受 Y 轴锁定影响
-        if (SpeedBridgeFunction.isAutomatedBreak()) return;
+        if (DestroyUtils.isAutomatedBreak()) return;
         if (!AutoFunctions.FIX_Y_PLACE_OR_DESTROY_FUNCTION.isEnable()) return;
 
         int targetY = pos.getY();
@@ -67,6 +67,8 @@ public class FixYPlaceMixin {
     @Inject(method = "continueDestroyBlock", at = @At("HEAD"), cancellable = true)
     private void onContinueDestroy(BlockPos pos, Direction direction,
                                    CallbackInfoReturnable<Boolean> cir) {
+        // 自动化破坏不受 Y 轴锁定影响
+        if (DestroyUtils.isAutomatedBreak()) return;
         if (!AutoFunctions.FIX_Y_PLACE_OR_DESTROY_FUNCTION.isEnable()) return;
         if (!FixYPlaceOrDestroyFunction.isMining()) return;
 

@@ -3,6 +3,8 @@ package com.symauto.function.auto;
 import com.symbase.config.option.BooleanOption;
 import com.symbase.config.option.IntOption;
 import com.symauto.core.Constants;
+import com.symauto.function.util.DestroyUtils;
+import com.symauto.function.util.PlaceUtils;
 import com.symbase.function.base.SymAbstractFunction;
 import com.symbase.function.util.BundleAccess;
 import com.symbase.function.util.BundleContentsHelper;
@@ -438,7 +440,7 @@ public class AutoHarvestCropFunction extends SymAbstractFunction {
             if (budget-- <= 0) {
                 break;
             }
-            client.gameMode.startDestroyBlock(pos, Direction.UP);
+            DestroyUtils.startBreak(client, pos, Direction.UP);
         }
 
         for (BlockPos support : replantTiles) {
@@ -452,9 +454,8 @@ public class AutoHarvestCropFunction extends SymAbstractFunction {
             if (budget-- <= 0) {
                 break;
             }
-            client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND,
-                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false
-                    ));
+            PlaceUtils.useOn(client, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false),
+                    InteractionHand.MAIN_HAND);
         }
 
         return false;
@@ -526,8 +527,7 @@ public class AutoHarvestCropFunction extends SymAbstractFunction {
             return false;
         }
         Vec3 hit = new Vec3(support.getX() + 0.5, support.getY() + 1.0, support.getZ() + 0.5);
-        return client.gameMode.useItemOn(client.player, hand,
-                new BlockHitResult(hit, Direction.UP, support, false)).consumesAction();
+        return PlaceUtils.useOn(client, new BlockHitResult(hit, Direction.UP, support, false), hand);
     }
 
     /**
@@ -714,6 +714,3 @@ public class AutoHarvestCropFunction extends SymAbstractFunction {
         return bonemealable.isValidBonemealTarget(level, pos, state);
     }
 }
-
-
-

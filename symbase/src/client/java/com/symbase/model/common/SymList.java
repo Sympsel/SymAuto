@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class SymList<T> {
@@ -32,6 +33,11 @@ public class SymList<T> {
      */
     public SymList<T> withDefaultItems(T... items) {
         Collections.addAll(list, items);
+        return this;
+    }
+
+    public SymList<T> withDefaultItems(List<T> items) {
+        list.addAll(items);
         return this;
     }
 

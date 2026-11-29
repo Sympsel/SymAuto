@@ -1,7 +1,8 @@
 package com.symauto.function.place;
 
 import com.symauto.function.auto.AutoEatFunction;
-import com.symauto.mixin.accessor.ClientLevelAccessor;
+import com.symauto.function.util.DestroyUtils;
+import com.symauto.function.util.ScanUtils;
 import com.symbase.config.option.BooleanOption;
 import com.symbase.config.option.IntOption;
 import com.symbase.function.base.SymAbstractFunction;
@@ -16,16 +17,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -149,19 +144,15 @@ public class ScanDestroyFunction extends SymAbstractFunction {
             return;
         }
 
-        Vec3 eye = client.player.getEyePosition();
-        double reach = Math.min(radius, client.player.blockInteractionRange());
-        double reachSq = reach * reach;
-        int r = (int) Math.ceil(reach);
-        BlockPos center = client.player.blockPosition();
-        double currentY = client.player.getY();
+        ScanUtils.ScanResult scanResult = ScanUtils.buildScanResult(radius);
+        BlockHitResult crosshairHit = scanResult.hitResult();
 
-        BlockHitResult crosshairHit = crosshairHit(client, reachSq);
+        List<BlockPos> blocks = ScanUtils.collectBlocksTargets(scanResult);
+        blocks = ScanUtils.filterTargets(blocks, pos -> canBreak(client, pos));
+        blocks = ScanUtils.filterTargets(blocks, pos -> pos.distToCenterSqr(scanResult.eye()) <= scanResult.reachSq());
+        blocks.sort(Comparator.comparingDouble(pos -> pos.distToCenterSqr(scanResult.eye())));
+
         BlockPos crosshair = crosshairHit == null ? null : crosshairHit.getBlockPos();
-
-        List<BlockPos> blocks = new ArrayList<>();
-        collectTargets(client, eye, reachSq, r, center, currentY, blocks);
-
         if (crosshair != null) {
             blocks.remove(crosshair);
             blocks.addFirst(crosshair);
@@ -181,9 +172,9 @@ public class ScanDestroyFunction extends SymAbstractFunction {
 
         // 路径 1：批量破坏所有"当前可秒破"的方块
         boolean creative = client.player.isCreative();
-        if (!creative && toolsProtect && durabilityBudget(client) <= 0) {
+        if (!creative && toolsProtect && DestroyUtils.durabilityBudget(client.player.getMainHandItem()) <= 0) {
             if (breakingPos != null) {
-                client.gameMode.stopDestroyBlock();
+                DestroyUtils.stopBreak(client);
                 breakingPos = null;
             }
             if (tipCooldown < TIP_COOLDOWN) {
@@ -202,10 +193,10 @@ public class ScanDestroyFunction extends SymAbstractFunction {
             if (done >= maxActionsPerTick) {
                 break;
             }
-            if (!creative && !canBreakInstantly(client, pos)) {
+            if (!creative && !DestroyUtils.canBreakInstantly(client, pos)) {
                 continue;
             }
-            if (instantBreak(client, pos, Direction.UP)) {
+            if (DestroyUtils.instantBreak(client, pos, Direction.UP)) {
                 ++done;
             }
         }
@@ -244,9 +235,9 @@ public class ScanDestroyFunction extends SymAbstractFunction {
         if (!target.equals(breakingPos)) {
             breakingPos = target;
             breakingFace = face;
-            client.gameMode.startDestroyBlock(target, face);
+            DestroyUtils.startBreak(client, target, face);
         } else {
-            client.gameMode.continueDestroyBlock(target, breakingFace);
+            DestroyUtils.continueBreak(client, target, breakingFace);
         }
 
         if (client.level.getBlockState(target).isAir()) {
@@ -255,98 +246,20 @@ public class ScanDestroyFunction extends SymAbstractFunction {
     }
 
     /**
-     * 本次破坏需要耐久预算，避免工具直接爆掉
-     */
-    private static int durabilityBudget(Minecraft client) {
-        ItemStack stack = client.player.getMainHandItem();
-        if (!stack.isDamageableItem()) {
-            return Integer.MAX_VALUE;
-        }
-        int max = stack.getMaxDamage();
-        int remaining = max - stack.getDamageValue();
-        return Math.max(0, remaining - (int) (max * 0.1f));
-    }
-
-    /**
-     * 当前手持工具下能否被立即破坏
-     */
-    private static boolean canBreakInstantly(Minecraft client, BlockPos pos) {
-        return client.level.getBlockState(pos)
-                .getDestroyProgress(client.player, client.level, pos) >= 1.0F;
-    }
-
-    private static boolean instantBreak(Minecraft client, BlockPos pos, Direction face) {
-        var handler =
-                ((ClientLevelAccessor) client.level).symauto$getBlockStatePredictionHandler();
-        try (var ignored = handler.startPredicting()) {
-            int sequence = handler.currentSequence();
-            // 空气 / 创造持剑时拒绝
-            if (!client.gameMode.destroyBlock(pos)) {
-                return false;
-            }
-            client.getConnection().send(new ServerboundPlayerActionPacket(
-                    ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, face, sequence));
-            return true;
-        }
-    }
-
-    private void collectTargets(Minecraft client, Vec3 eye, double reachSq, int r, BlockPos center,
-                                double currentY, List<BlockPos> breakTargets) {
-        for (BlockPos pos : BlockPos.betweenClosed(
-                center.offset(-r, -r, -r), center.offset(r, r, r))) {
-            if (pos.distToCenterSqr(eye) > reachSq) {
-                continue;
-            }
-            if (excludeBelowCurrentY && pos.getY() < currentY) {
-                continue;
-            }
-
-            BlockPos target = pos.immutable();
-            if (canBreak(client, target)) {
-                breakTargets.add(target);
-            }
-        }
-
-        breakTargets.sort(Comparator.comparingDouble(pos -> pos.distToCenterSqr(eye)));
-    }
-
-    /**
-     * 准心射线命中的方块；超出扫描范围或不可破坏时返回 null
-     */
-    private BlockHitResult crosshairHit(Minecraft client, double reachSq) {
-        if (!(client.hitResult instanceof BlockHitResult hit)
-                || hit.getType() == HitResult.Type.MISS) {
-            return null;
-        }
-        BlockPos pos = hit.getBlockPos();
-        if (pos.distToCenterSqr(client.player.getEyePosition()) > reachSq) {
-            return null;
-        }
-        if (!canBreak(client, pos)) {
-            return null;
-        }
-        return hit;
-    }
-
-    /**
      * 空气和不可破坏方块不进入扫描列表
      */
     private boolean canBreak(Minecraft client, BlockPos pos) {
-        BlockState state = client.level.getBlockState(pos);
-        if (state.isAir()) {
+        if (!DestroyUtils.canBreak(client, pos)) {
             return false;
         }
-        if (state.getDestroySpeed(client.level, pos) < 0.0F) {
-            return false;
-        }
-        Block block = state.getBlock();
+        Block block = client.level.getBlockState(pos).getBlock();
         if (BLACK_LIST.contains(block)) {
             return false;
         }
         if (onlyWhitelist && !WHITE_LIST.contains(block)) {
             return false;
         }
-        return state.getDestroyProgress(client.player, client.level, pos) > 0.0F;
+        return true;
     }
 }
 

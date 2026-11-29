@@ -60,6 +60,8 @@ public class AutoFunctions {
             .addTag(SymFunctionTags.IDLE);
     public static final SymAbstractFunction SCAN_DESTROY_FUNCTION = ScanDestroyFunction.INSTANCE
             .addTag(SymFunctionTags.BUILDING_AND_DESTROYING);
+    public static final SymAbstractFunction AUTO_PLACE_LIGHT_SOURCE_FUNCTION = AutoPlaceLightSourceFunction.INSTANCE
+            .addTag(SymFunctionTags.BUILDING_AND_DESTROYING);
 
     public static final List<SymAbstractFunction> AUTO_ALL = List.of(
             AUTO_ATTACK_FUNCTION,
@@ -82,7 +84,8 @@ public class AutoFunctions {
             AUTO_CRAFTING_FUNCTION,
             AUTO_DISCARD_MORE_THING_FUNCTION,
             AUTO_HARVEST_CROP_FUNCTION,
-            SCAN_DESTROY_FUNCTION
+            SCAN_DESTROY_FUNCTION,
+            AUTO_PLACE_LIGHT_SOURCE_FUNCTION
     );
 }
 
